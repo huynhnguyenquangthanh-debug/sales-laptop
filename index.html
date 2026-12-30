@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SALES</title>
-<meta id="mtc" name="theme-color" content="#f4f4f5"><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-v3.png"><link rel="apple-touch-icon" href="icon-v3.png"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<meta id="mtc" name="theme-color" content="#2b2b2b"><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-v3.png"><link rel="apple-touch-icon" href="icon-v3.png"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <script>try{const m=localStorage.getItem('dh-theme'),dk=window.AndroidBridge&&typeof window.AndroidBridge.isSystemDark==='function'?window.AndroidBridge.isSystemDark():window.matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.setAttribute('data-theme',(m==='light'||m==='dark')?m:(dk?'dark':'light'))}catch(e){}</script>
 <link rel="stylesheet" href="css/fonts.css">
 <script src="js/xlsx.full.min.js"></script>
@@ -1159,12 +1159,16 @@ body.pq-open .order-foot .of-main .pri{min-height:44px;padding:0 18px}
 .pq-empty{padding:16px 12px;text-align:center;color:var(--mu);font-size:13.5px}
 </style>
 <style id="laptop-css">
+/* Nen xam dam theo mau user chot 30/12: bg #2b2b2b, sidebar #232323, the #363636, chu sang */
+:root,:root[data-theme="dark"],:root[data-theme="light"]{--bg:#2b2b2b;--bg-grad:none;--card:#363636;--card-hi:#3d3d3d;--card2:#404040;--nav-bg:#232323;--nav-bd:#454545;--nav-sh:0 10px 28px rgba(0,0,0,.35);--nav-pill:rgba(240,100,0,.25);--nav-pill-sh:none;--nav-on:#fb923c;--tx:#f5f5f5;--mu:#c9c9c9;--ac:#fb923c;--ac2:#f5f5f5;--ic-d:#c9c9c9;--on:#18181b;--bd:#4a4a4a;--bd-in:#4a4a4a;--card-bd:#4a4a4a;--hc-bd:#4a4a4a;--hc-sh:0 2px 10px rgba(0,0,0,.28);--hc-sh-hv:0 6px 18px rgba(0,0,0,.36);--hc-sh-act:0 2px 8px rgba(0,0,0,.32);--chip-bg:#404040;--chip-tx:#f5f5f5;--chip-in:#4a4a4a;--wa:#fb923c;--ok:#f5f5f5;--p1:#404040;--p2:rgba(240,100,0,.22);--p3:#404040;--p4:#404040;--p5:rgba(240,100,0,.22);--p6:#404040;--rd:linear-gradient(135deg,#f5f5f5,#d4d4d8);--sh:rgba(0,0,0,.30);--sh-hi:rgba(0,0,0,.42);--bar-bg:#4a4a4a;--hv-bg:rgba(251,146,60,.18);--ok-bg:#404040;--wa-bg:rgba(251,146,60,.20);--del-bg:rgba(248,113,113,.18);--del-tx:#fca5a5;--ov:rgba(0,0,0,.55);--rpl:rgba(255,255,255,.14);color-scheme:dark}
+html,body{background:#2b2b2b;color:#f5f5f5}
+.sub-opt.on,.lf-chip.on{background:#111111!important;color:#ffffff!important;border-color:#111111!important}
 @media(min-width:900px){
  :root{--sat:0px;--navh:0px}
  body{padding:24px 28px 40px 238px!important;max-width:1280px;margin:0 auto;font-size:15px}
- nav#nv{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:210px;height:100vh!important;border-radius:0!important;display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:86px 16px 20px;background:#111113;border:0;border-right:1px solid #27272a;box-shadow:none}
+ nav#nv{left:0!important;right:auto!important;top:0!important;bottom:0!important;width:210px;height:100vh!important;border-radius:0!important;display:flex!important;flex-direction:column;align-items:stretch;gap:6px;padding:86px 16px 20px;background:#232323;border:0;border-right:1px solid #454545;box-shadow:none}
  nav#nv::before{content:"✓  SALES";position:absolute;top:24px;left:20px;color:#fff;font:950 24px system-ui;letter-spacing:.5px}
- nav#nv button,nav#nv button.nv-fab{flex:none;min-height:50px;height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;border-radius:12px;color:#d4d4d8}
+ nav#nv button,nav#nv button.nv-fab{flex:none;min-height:50px;height:50px;flex-direction:row;justify-content:flex-start;gap:12px;padding:0 14px;border-radius:12px;color:#e8e8e8}
  nav#nv .ic,nav#nv button.nv-fab .ic{width:26px;height:26px;background:none;color:inherit;box-shadow:none;border-radius:0}
  nav#nv .nv-lb{font-size:15px;font-weight:700;text-align:left}
  nav#nv button.on{background:#f06400;color:#000}
@@ -1178,10 +1182,10 @@ body.pq-open .order-foot .of-main .pri{min-height:44px;padding:0 18px}
 }
 #laptools{position:fixed;right:16px;bottom:16px;z-index:9990;display:flex;gap:8px}
 #laptools button{background:#f06400;color:#000;border:0;border-radius:12px;padding:11px 14px;font-weight:900;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
-#laptools button.alt{background:#26262b;color:#fff}
-#laplogin{position:fixed;inset:0;z-index:9995;background:#09090b;color:#fff;display:none;place-items:center;padding:20px}
-#laplogin .box{width:min(400px,100%);background:#17171a;border:1px solid #27272a;border-radius:20px;padding:26px}
-#laplogin input{width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:12px;border:1px solid #333;background:#0a0a0b;color:#fff;font-size:16px}
+#laptools button.alt{background:#404040;color:#fff}
+#laplogin{position:fixed;inset:0;z-index:9995;background:#2b2b2b;color:#fff;display:none;place-items:center;padding:20px}
+#laplogin .box{width:min(400px,100%);background:#363636;border:1px solid #454545;border-radius:20px;padding:26px}
+#laplogin input{width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:12px;border:1px solid #555;background:#2b2b2b;color:#fff;font-size:16px}
 #laplogin button{width:100%;padding:14px;border:0;border-radius:12px;background:#f06400;color:#000;font-weight:950;margin-top:8px;cursor:pointer}
 </style>
 
@@ -1365,7 +1369,7 @@ function applyTheme(m,anim){
  if(m!=null){themeMode=m;try{localStorage.setItem(TK,m)}catch(e){}}
  if(false){const r=document.documentElement;r.classList.add('theme-anim');clearTimeout(thT);thT=setTimeout(()=>r.classList.remove('theme-anim'),380)}
  const dk=isDarkNow(),r=document.documentElement;r.setAttribute('data-theme',dk?'dark':'light');
- const mtc=$('#mtc');if(mtc)mtc.setAttribute('content',dk?'#0a0a0b':'#f4f4f5');
+ const mtc=$('#mtc');if(mtc)mtc.setAttribute('content','#2b2b2b');
  if(window.AndroidBridge&&typeof window.AndroidBridge.setTheme==='function'){try{window.AndroidBridge.setTheme(dk)}catch(e){}}
  applyDayColor();
 }
