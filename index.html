@@ -1261,7 +1261,7 @@ cleanupStats:()=>'{}',cleanupRun:()=>{},
      const SB='https://gkchzzyaigmdwcawsbsu.supabase.co',KEY='sb_publishable_UgsMeZkau7OHk2T-SdzgqQ_KQA_URPL';
      const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
      const j=await r.json();if(!r.ok||!j.access_token)throw new Error('Sai email hoặc mật khẩu.');
-     localStorage.setItem('dh-sb-auth',JSON.stringify(j));try{localStorage.setItem('dh-sb-email',em)}catch(e){}
+     localStorage.setItem('dh-sb-auth',JSON.stringify({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:j.user?{id:j.user.id,email:j.user.email}:null}));try{localStorage.setItem('dh-sb-email',em);localStorage.setItem('dh-lap-first-sync','1')}catch(e){}
      location.reload();
     }catch(e){document.getElementById('lapmsg').textContent=e.message}
    };
@@ -4518,12 +4518,12 @@ function sbSetSession(r){sbAuth={access_token:r.access_token,refresh_token:r.ref
 async function sbEnsureToken(){if(!sbAuth)return false;if(sbAuth.expires_at&&sbAuth.expires_at*1000>Date.now()+60000)return true;try{const r=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',noAuth:1,body:{refresh_token:sbAuth.refresh_token}});sbSetSession(r);return true}catch(e){return false}}
 async function sbPush(){const now=new Date().toISOString();await sbFetch('/rest/v1/app_state',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:{user_id:sbAuth.user.id,data:sbPayload(),updated_at:now}});sbMeta.cloudAt=Date.parse(now);sbMeta.dirty=0;sbMeta.lastAt=Date.now();sbMeta.uid=sbAuth.user.id;sbMeta.lastDev=devInfo().label;sbSaveMeta();logAdd('dongbo','Đẩy dữ liệu lên cloud',1);histDaily()}
 function sbPull(row){sbApplying=1;try{for(const k of Object.keys(S))delete S[k];const _m=(row.data||{})._meta;Object.assign(S,defaultS(),row.data||{});delete S.apk;delete S._meta;delete S.src;delete S.srcWrite;delete S.srcBaseHash;delete S.srcDel;targetMigrate();save();sbMeta.lastDev=_m&&_m.label?_m.label:'';logAdd('dongbo','Nhận dữ liệu từ '+(_m&&_m.label?_m.label:'cloud'),1)}finally{sbApplying=0}sbMeta.cloudAt=Date.parse(row.updated_at)||Date.now();sbMeta.localAt=sbMeta.cloudAt;sbMeta.dirty=0;sbMeta.lastAt=Date.now();sbMeta.uid=sbAuth.user.id;sbSaveMeta();histDaily();try{if(!(tab==='r'&&rsub==='t'))({h:vH,o:vO,l:vL,r:vB,d:vD})[tab]()}catch(e){}}
-async function sbSync(manual,first,quiet){
+async function sbSync(manual,first,quiet){try{if(localStorage.getItem('dh-lap-first-sync')==='1'){first=1;localStorage.removeItem('dh-lap-first-sync')}}catch(e){}
  if(!sbAuth||sbBusy)return;sbBusy=1;if(!quiet)sbSetStatus('Đang đồng bộ…');
  try{
   if(!await sbEnsureToken())throw new Error('phiên đăng nhập hết hạn, đăng nhập lại');
   const mrows=await sbFetch('/rest/v1/app_state?user_id=eq.'+encodeURIComponent(sbAuth.user.id)+'&select=updated_at');
-  if(!mrows||!mrows[0]){await sbPush();sbSetStatus('Đã đẩy dữ liệu lên cloud lúc '+sbTime());if(manual)toast('Đã đồng bộ lên cloud');return}
+  if(!mrows||!mrows[0]){if(!sbHasData(S)){try{const hs=await sbFetch('/rest/v1/app_history?user_id=eq.'+encodeURIComponent(sbAuth.user.id)+'&select=day,data,created_at&order=day.desc&limit=30');const h=(hs||[]).find(x=>sbHasData(x.data));if(h){sbMeta.dirty=0;sbPull({data:h.data,updated_at:h.created_at});await sbPush();sbSetStatus('Đã khôi phục dữ liệu cloud ngày '+h.day.split('-').reverse().join('/'));toast('Đã khôi phục dữ liệu từ cloud');return}}catch(e){}sbSetStatus('Cloud chưa có dữ liệu. Mở điện thoại bấm Đồng bộ ngay trước.');if(manual)toast('Cloud chưa có dữ liệu');return}await sbPush();sbSetStatus('Đã đẩy dữ liệu lên cloud lúc '+sbTime());if(manual)toast('Đã đồng bộ lên cloud');return}
   const cloudAt0=Date.parse(mrows[0].updated_at)||0;
   const newer0=cloudAt0>sbMeta.cloudAt||sbMeta.uid!==sbAuth.user.id;
   if(!first&&!newer0&&!sbMeta.dirty){sbMeta.lastAt=Date.now();sbSaveMeta();if(manual){sbSetStatus('Đã đồng bộ lúc '+sbTime());toast('Dữ liệu đã mới nhất')}return}
@@ -4532,6 +4532,8 @@ async function sbSync(manual,first,quiet){
   const row=rows&&rows[0];
   if(!row){await sbPush();sbSetStatus('Đã đẩy dữ liệu lên cloud lúc '+sbTime());if(manual)toast('Đã đồng bộ lên cloud');return}
   const cloudAt=Date.parse(row.updated_at)||0;
+  if(!sbHasData(S)&&sbHasData(row.data)){sbMeta.dirty=0;sbPull(row);sbSetStatus('Đã kéo dữ liệu cloud về lúc '+sbTime());toast('Đã kéo dữ liệu từ điện thoại');return}
+  if(!sbHasData(S)&&!sbHasData(row.data)){try{const hs=await sbFetch('/rest/v1/app_history?user_id=eq.'+encodeURIComponent(sbAuth.user.id)+'&select=day,data,created_at&order=day.desc&limit=30');const h=(hs||[]).find(x=>sbHasData(x.data));if(h){sbMeta.dirty=0;sbPull({data:h.data,updated_at:h.created_at||row.updated_at});await sbPush();sbSetStatus('Đã khôi phục dữ liệu cloud ngày '+h.day.split('-').reverse().join('/'));toast('Đã khôi phục dữ liệu từ cloud');return}}catch(e){}sbMeta.cloudAt=cloudAt;sbMeta.uid=sbAuth.user.id;sbMeta.dirty=0;sbMeta.lastAt=Date.now();sbSaveMeta();sbSetStatus('Cloud chưa có dữ liệu. Mở điện thoại bấm Đồng bộ ngay trước.');if(manual)toast('Cloud chưa có dữ liệu');return}
   const known=sbMeta.uid===sbAuth.user.id&&sbMeta.cloudAt===cloudAt;
   if(first&&!known&&sbHasData(S)&&sbHasData(row.data)&&JSON.stringify(Object.assign(sbPayload(),{_meta:0}))!==JSON.stringify(Object.assign({},row.data,{_meta:0}))){
    const useCloud=await askBox('Cloud đã có dữ liệu','Tài khoản này đã có dữ liệu trên cloud (cập nhật '+new Date(cloudAt).toLocaleString('vi-VN')+'), máy này cũng có dữ liệu. Dùng dữ liệu cloud sẽ thay toàn bộ dữ liệu trong máy.','Dùng dữ liệu cloud');
