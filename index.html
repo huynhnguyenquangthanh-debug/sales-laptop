@@ -1192,7 +1192,7 @@ html,body{background:#2b2b2b;color:#f5f5f5}
 <script>
 /* SALES laptop PWA shim: web download/share, install, floating window, shortcuts */
 (function(){
- const dl=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
+ const dl=async(name,blob)=>{if(window.showSaveFilePicker){try{const ext=(name.split('.').pop()||'').toLowerCase(),types=ext?[{description:'File SALES',accept:{[blob.type||'application/octet-stream']:['.'+ext]}}]:undefined;const h=await showSaveFilePicker({id:'sales-luu-file',suggestedName:name,types});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e&&e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
  if(!window.AndroidBridge)window.AndroidBridge={
   isSystemDark:()=>matchMedia('(prefers-color-scheme:dark)').matches,
   setTheme:()=>{},ensureNoMedia:()=>{},consumePhotoTicks:()=>'[]',
