@@ -1,4 +1,4 @@
-const C='sales-laptop-v364-1';
+const C='sales-laptop-v365-1';
 const ASSETS=['.','index.html','manifest.webmanifest','icon-192.png','css/fonts.css','js/xlsx.full.min.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

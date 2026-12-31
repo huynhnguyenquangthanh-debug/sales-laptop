@@ -1947,8 +1947,8 @@ function ckCard(){
 }
 function ckSug(){const k=noAcc($('#ckn').value.trim());ckSgl=k?S.pharm.filter(x=>noAcc(x.n).includes(k)||noAcc(x.hc).includes(k)).map(x=>x.n).slice(0,6):[];if(ckSgl.length==1&&noAcc(ckSgl[0])==k)ckSgl=[];$('#cks').innerHTML=ckSgl.map((n,i)=>{const ph=S.pharm.find(x=>x.n==n);return `<button class="sg-btn" data-cks="${i}"><b>${esc(n)}</b>${ph?`<small>${ph.hc?esc(ph.hc)+' · ':''}${esc(ph.a||'')}</small>`:''}</button>`}).join('')}
 function ckFill(){const ph=S.pharm.find(x=>x.n==ckSel)||{},c=(S.cktm||{})[ckSel]||{};ckLv=c.lv||'S';const set=(id,v)=>{const e=$(id);if(e)e.value=v||''};set('#cka',c.a||ph.a);set('#ckt',c.tel);set('#ckm',c.mst);set('#ckr',c.rep);document.querySelectorAll('[data-cklv]').forEach(b=>b.classList.toggle('on',b.dataset.cklv===ckLv));const inf=$('#cklv_info');if(inf)inf.textContent=ckLvTxt(ckLv)}
-const CKY={S:{name:480.6,addr:456,tel:431.5,mst:407.1,rep:382.7,sig:112.5},A:{name:490.5,addr:467.8,tel:445.2,mst:422.5,rep:395.8,sig:134.9},B:{name:490.5,addr:467.8,tel:445.2,mst:422.5,rep:399.8,sig:112.5},C:{name:490.5,addr:467.8,tel:445.2,mst:422.5,rep:399.8,sig:112.5}};
-const CKREPW={S:45,A:205,B:219,C:205};
+const CKY={S:{name:483.4,addr:458.8,tel:434.3,mst:409.9,rep:385.5,sig:112.5},A:{name:495,addr:472.3,tel:449.7,mst:427,rep:400.3,sig:134.9},B:{name:495,addr:472.3,tel:449.7,mst:427,rep:404.3,sig:112.5},C:{name:495,addr:472.3,tel:449.7,mst:427,rep:404.3,sig:112.5}};
+const CKREPW={S:205,A:205,B:219,C:205};
 let _ckLib=null;
 function ckLoadLib(){if(_ckLib)return _ckLib;const ld=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('load '+u));document.head.appendChild(s)});_ckLib=(async()=>{if(!window.PDFLib)await ld('js/pdf-lib.min.js');if(!window.fontkit)await ld('js/fontkit.min.js');return window.PDFLib})();return _ckLib}
 async function ckPdfFill(d,share){
@@ -1958,30 +1958,40 @@ async function ckPdfFill(d,share){
  pdf.registerFontkit(window.fontkit);
  const reg=await pdf.embedFont(await gb('fonts/LiberationSerif-Regular.ttf.b64'));
  const bold=await pdf.embedFont(await gb('fonts/LiberationSerif-Bold.ttf.b64'));
- const fit=(f,tx,sz,mw)=>{let s=sz;while(s>6&&f.widthOfTextAtSize(tx,s)>mw)s-=.5;return s};
+ const fit=(f,tx,sz,mw)=>{let s=sz;while(s>10&&f.widthOfTextAtSize(tx,s)>mw)s-=.5;return s};
  const p1=pdf.getPage(0);
- p1.drawRectangle({x:206,y:680,width:222,height:19,color:rgb(1,1,1)});
- const soTx=(d.hc||d.no||'………………')+'/'+new Date().getFullYear()+'/CODUPHA/Cấp '+lv;
- p1.drawText(soTx,{x:207.3,y:683.2,size:13,font:bold,color:rgb(0,0,0)});
- const capW=bold.widthOfTextAtSize('Cấp '+lv,13),soW=bold.widthOfTextAtSize(soTx,13);
- p1.drawLine({start:{x:207.3+soW-capW,y:681.2},end:{x:207.3+soW,y:681.2},thickness:.8,color:rgb(0,0,0)});
+ p1.drawRectangle({x:206,y:680,width:240,height:19,color:rgb(1,1,1)});
+ const soTx='………………/'+new Date().getFullYear()+'/CODUPHA/Cấp '+lv+(d.hc?' · '+d.hc:'');
+ p1.drawText(soTx,{x:207.3,y:686,size:12,font:bold,color:rgb(0,0,0)});
+ const capW=bold.widthOfTextAtSize('Cấp '+lv,12),soW=bold.widthOfTextAtSize(soTx,12),capX=207.3+bold.widthOfTextAtSize(soTx.split('·')[0],12)-capW;
+ p1.drawLine({start:{x:capX,y:684},end:{x:capX+capW,y:684},thickness:.8,color:rgb(0,0,0)});
  const pp=d.dt.split('-');
  [[152,17,pp[2],153.9],[200,17,pp[1],202.4],[242,28,pp[0],244.1]].forEach(([rx,rw,tx,xx])=>{
   p1.drawRectangle({x:rx,y:654,width:rw,height:16,color:rgb(1,1,1)});
-  p1.drawText(tx,{x:xx,y:654.7,size:13,font:reg,color:rgb(0,0,0)})});
+  p1.drawText(tx,{x:xx,y:657.5,size:12,font:reg,color:rgb(0,0,0)})});
+ if(lv==='S'){p1.drawRectangle({x:225,y:Y.rep-4,width:320,height:18,color:rgb(1,1,1)});
+  p1.drawText('Chức vụ:',{x:395.4,y:Y.rep,size:12,font:reg,color:rgb(0,0,0)});
+  p1.drawText('Dược sĩ đại diện',{x:448,y:Y.rep,size:12,font:reg,color:rgb(0,0,0)})}
  const nmTx=d.n;
  [Y.name,Y.addr,Y.tel,Y.mst,Y.rep].forEach(yy=>{
   p1.drawRectangle({x:180,y:yy-3,width:10,height:16,color:rgb(1,1,1)});
-  p1.drawText(':',{x:175.6,y:yy,size:13,font:reg,color:rgb(0,0,0)})});
- p1.drawText(nmTx,{x:181.9,y:Y.name,size:fit(bold,nmTx,13,358),font:bold,color:rgb(0,0,0)});
- p1.drawText(d.a,{x:181.9,y:Y.addr,size:fit(reg,d.a,13,358),font:reg,color:rgb(0,0,0)});
- p1.drawText(d.t,{x:181.9,y:Y.tel,size:13,font:reg,color:rgb(0,0,0)});
- p1.drawText(d.m,{x:181.9,y:Y.mst,size:13,font:reg,color:rgb(0,0,0)});
- p1.drawText(d.r,{x:181.9,y:Y.rep,size:fit(reg,d.r,13,(CKREPW[lv]||205)+8),font:reg,color:rgb(0,0,0)});
+  p1.drawText(':',{x:175.6,y:yy,size:12,font:reg,color:rgb(0,0,0)})});
+ p1.drawText(nmTx,{x:181.9,y:Y.name,size:fit(bold,nmTx,12,358),font:bold,color:rgb(0,0,0)});
+ p1.drawText(d.a,{x:181.9,y:Y.addr,size:fit(reg,d.a,12,358),font:reg,color:rgb(0,0,0)});
+ p1.drawText(d.t,{x:181.9,y:Y.tel,size:12,font:reg,color:rgb(0,0,0)});
+ p1.drawText(d.m,{x:181.9,y:Y.mst,size:12,font:reg,color:rgb(0,0,0)});
+ p1.drawText(d.r,{x:181.9,y:Y.rep,size:fit(reg,d.r,12,(CKREPW[lv]||205)+8),font:reg,color:rgb(0,0,0)});
  const p2=pdf.getPage(1);
  if(lv==='A')p2.drawRectangle({x:360,y:133,width:164,height:18,color:rgb(1,1,1)});
- const ss=fit(bold,d.r,13,150),ww=bold.widthOfTextAtSize(d.r,ss);
- p2.drawText(d.r,{x:442-ww/2,y:Y.sig,size:ss,font:bold,color:rgb(0,0,0)});
+ const sigLines=[];let sigLine='';
+ for(const wd of String(d.r).trim().split(/\s+/)){
+  const trial=sigLine?sigLine+' '+wd:wd;
+  if(bold.widthOfTextAtSize(trial,13)<=230)sigLine=trial;
+  else{if(sigLine)sigLines.push(sigLine);sigLine=wd;
+   while(bold.widthOfTextAtSize(sigLine,13)>230){let cut=sigLine.length-1;while(cut>1&&bold.widthOfTextAtSize(sigLine.slice(0,cut),13)>230)cut--;sigLines.push(sigLine.slice(0,cut));sigLine=sigLine.slice(cut)}}}
+ if(sigLine)sigLines.push(sigLine);
+ sigLines.forEach((tx,i)=>{const ww=bold.widthOfTextAtSize(tx,13);
+  p2.drawText(tx,{x:442-ww/2,y:Y.sig+2.8-i*16.5,size:13,font:bold,color:rgb(0,0,0)})});
  const bytes=await pdf.save();
  await DL.save({filename:'Thoa thuan CKTM - '+d.n+'.pdf',data:bytes,mimeType:'application/pdf',folder:share===false?'CKTM':'',share:share!==false});
  if(share!==false)toast('Đã lưu file PDF');
@@ -2595,6 +2605,27 @@ async function ctvExcel(){
     xml=xml.replace(re,()=>cell);
    });
   });
+  // wrap ten/dia chi dai + cao dong
+  try{const stF=files.find(f=>f.name=='xl/styles.xml');let stx=new TextDecoder().decode(stF.data);
+   const xfsM=stx.match(/<cellXfs count="(\d+)">([\s\S]*?)<\/cellXfs>/);
+   if(xfsM){const xfs=xfsM[2].match(/<xf\b[^>]*\/>|<xf\b[^>]*>[\s\S]*?<\/xf>/g)||[];
+    const wrapOf=base=>{let xf=xfs[base]||xfs[0];
+     if(/<alignment\b[^>]*\/>/.test(xf))xf=xf.replace(/<alignment\b([^>]*)\/>/,(m,a)=>'<alignment'+a.replace(/\s(wrapText|vertical)="[^"]*"/g,'')+' wrapText="1" vertical="center"/>');
+     else if(/<alignment\b/.test(xf))xf=xf.replace(/<alignment\b([^>]*)>/,(m,a)=>'<alignment'+a.replace(/\s(wrapText|vertical)="[^"]*"/g,'')+' wrapText="1" vertical="center">');
+     else xf=xf.replace(/\/>$/,' applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf>');
+     if(!/applyAlignment=/.test(xf))xf=xf.replace(/^<xf\b/,'<xf applyAlignment="1"');
+     xfs.push(xf);return xfs.length-1};
+    const wmap={};
+    recs.forEach((c,i)=>{const r=6+i;let lines=1;
+     [['G',c.n,28],['H',c.addr,34],['J',c.ctv,24],['K',c.vneid,34]].forEach(([col,tx,cpl])=>{
+      lines=Math.max(lines,noteWrapLines(tx||'',cpl));
+      const re=new RegExp('<c r="'+col+r+'"([^>]*?)(/>|>)'),m=xml.match(re);if(!m)return;
+      const base=+((m[1].match(/ s="(\d+)"/)||[0,0])[1]);
+      if(wmap[base]==null)wmap[base]=wrapOf(base);
+      xml=xml.replace(re,(mm,a,b)=>'<c r="'+col+r+'"'+a.replace(/\s+s="\d+"/,'')+' s="'+wmap[base]+'"'+b)});
+     if(lines>1)xml=xml.replace(new RegExp('<row r="'+r+'"([^>]*)>'),(m,a)=>'<row r="'+r+'"'+a.replace(/\s(ht|customHeight)="[^"]*"/g,'')+' ht="'+(lines*15)+'" customHeight="1">')});
+    stx=stx.replace(xfsM[0],'<cellXfs count="'+xfs.length+'">'+xfs.join('')+'</cellXfs>');
+    stF.data=new TextEncoder().encode(stx)}}catch(e){}
   xml=xml.replace(/<row r="(\d+)"([^>]*)>([\s\S]*?)<\/row>/g,(m,r,at,inner)=>{
    const cells=inner.match(/<c r="[A-Z]+\d+"[^>]*\/>|<c r="[A-Z]+\d+"[^>]*>[\s\S]*?<\/c>/g)||[];
    const seen={},col=c=>{let v=0;for(const ch of c)v=v*26+ch.charCodeAt(0)-64;return v};
@@ -2602,6 +2633,11 @@ async function ctvExcel(){
    const sorted=Object.entries(seen).sort((a,b)=>col(a[0].match(/[A-Z]+/)[0])-col(b[0].match(/[A-Z]+/)[0])).map(e=>e[1]).join('');
    return `<row r="${r}"${at}>${sorted}</row>`});
   sh.data=new TextEncoder().encode(xml);
+  const ssF=files.find(f=>f.name=='xl/sharedStrings.xml');
+  if(ssF){let cnt=0;files.forEach(f=>{if(/^xl\/worksheets\/sheet\d+\.xml$/.test(f.name))cnt+=(new TextDecoder().decode(f.data).match(/ t="s"/g)||[]).length});
+   let ssx=new TextDecoder().decode(ssF.data);const uniq=(ssx.match(/<si>/g)||[]).length;
+   ssx=ssx.replace(/<sst\b([^>]*)>/,(m,a)=>'<sst'+a.replace(/\s+count="\d+"/,'').replace(/\s+uniqueCount="\d+"/,'')+' count="'+cnt+'" uniqueCount="'+uniq+'">');
+   ssF.data=new TextEncoder().encode(ssx)}
   await DL.save({filename:'FORM-HAKUHODO-DANG-KY-THONG-TIN-TAI-KHOAN-'+recs.length+'-NHA.xlsx',data:ctvZip(files),mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   toast('Đã lưu form Excel Hakuhodo '+recs.length+' nhà');
  }catch(e){toast('Không xuất được form Excel, thử lại sau')}
@@ -2721,6 +2757,9 @@ async function mkx(kind){const ckF=kind=='k';
    if(noteStyle!=null)xml=xml.replace(new RegExp('<c r="'+ref+'"([^>]*?)(/>|>)'),(m,a,b)=>'<c r="'+ref+'"'+a.replace(/\s+s="\d+"/,'')+' s="'+noteStyle+'"'+b);
    const r=+ref.match(/\d+$/)[0],lines=noteWrapLines(txt,ckF?54:40);
    xml=xml.replace(new RegExp('<row r="'+r+'"([^>]*)>'),(m,a)=>'<row r="'+r+'"'+a.replace(/\s(ht|customHeight)="[^"]*"/g,'')+(lines>1?' ht="'+(lines*15)+'" customHeight="1"':'')+'>')};
+  const setWrap=(ref,txt,cpl)=>{if(noteStyle!=null)xml=xml.replace(new RegExp('<c r="'+ref+'"([^>]*?)(/>|>)'),(m,a,b)=>'<c r="'+ref+'"'+a.replace(/\s+s="\d+"/,'')+' s="'+noteStyle+'"'+b);
+   const r=+ref.match(/\d+$/)[0],lines=noteWrapLines(txt,cpl);
+   if(lines>1)xml=xml.replace(new RegExp('<row r="'+r+'"([^>]*)>'),(m,a)=>{const cur=+((a.match(/ht="([\d.]+)"/)||[0,0])[1]);return '<row r="'+r+'"'+a.replace(/\s(ht|customHeight)="[^"]*"/g,'')+' ht="'+Math.max(cur,lines*15)+'" customHeight="1">'})};
   const pr=invPrices(d)||S.prods.map(()=>0);
   const alias={'PAS10':'P10','PAS20':'P20','PAS40':'P40','NAT2':'NAT2','SIP3M':'SIP 3M','GEL30':'GEL','LI':'LINIMEN','BBF-C':'BBF-C','BBF-B':'BBF-B','BBF-SC':'BBF-SC','FSA3':'FSA3','FSA5':'FSA5','JIKA':'JIKABARI','J.SPRAY':'JETSPRAY'};
   const tplProds=['Pas 10','Pas 20','Pas 40','Nat2','Sip 3M','Gel 30','Li','BBF-C','BBF-B','BBF-SC','FSA 3','FSA 5','Jika','J.Spray'];
@@ -2735,8 +2774,8 @@ async function mkx(kind){const ckF=kind=='k';
    setCell('A'+r,serial);
    if(ckF){setCell('B'+r,'HCM 10');setCell('C'+r,ph.hc||'');setCell('D'+r,o.name);
     setCell('F'+r,ph.s||'');setCell('G'+r,ph.d||'');setCell('H'+r,ph.w||'');setCell('I'+r,'TP.HCM');
-    if(r<8)setCell('E'+r,addr);else if(r>=14)setCell('E'+r,{f:`CONCATENATE(F${r}," ",G${r}," ,",H${r}," ",I${r})`,v:addr});setCell('J'+r,ctv.phone||ck.tel||'')}
-   else{setCell('B'+r,o.name);setCell('C'+r,addr);setCell('D'+r,ph.s||'');setCell('E'+r,ph.d||'');
+    setCell('E'+r,addr);setWrap('D'+r,o.name,26);setWrap('E'+r,addr,34);setCell('J'+r,ctv.phone||ck.tel||'')}
+   else{setCell('B'+r,o.name);setWrap('B'+r,o.name,26);setCell('C'+r,addr);setWrap('C'+r,addr,34);setCell('D'+r,ph.s||'');setCell('E'+r,ph.d||'');
     setCell('F'+r,ph.w||'');setCell('G'+r,'TP.HCM');setCell('H'+r,ctv.phone||ck.tel||'')}
    let total=0;
    tplProds.forEach((t,i)=>{const pi=prodIdx[i],q=pi>=0?(o.q[S.prods[pi]]||0):0;
@@ -2752,11 +2791,17 @@ async function mkx(kind){const ckF=kind=='k';
    (ckF?['A','B','C','D','F','G','H','J','AA','AB','AC','AD','AE','AF']
        :['A','B','C','D','E','F','H','X','Y','Z']).forEach(c=>setCell(c+r,''));
    tplProds.forEach((t,i)=>setCell(colName((ckF?10:8)+i)+r,''));
-   if(ckF&&r<8){setCell('E'+r,'');setCell('Y'+r,'')}
+   if(ckF){setCell('E'+r,'');setCell('Y'+r,'')}
    if(!ckF){if(r<12)setCell('W'+r,'');for(let c=26;c<=38;c++)setCell(colName(c)+r,'')}
   }
   const lastR=4+os.length;if(lastR>tplLast)xml=xml.replace(/(<dimension ref="A1:[A-Z]+)\d+("\/>)/,'$1'+lastR+'$2');
+  xml=xml.replace(/SUM\(([A-Z]+)5:\1\d+\)/g,'SUM($1$5:$1$'+lastR+')').replace(/SUM\(([A-Z]+)5:([A-Z]+)\d+\)/g,'SUM($1$5:$2$'+lastR+')');
   sh.data=new TextEncoder().encode(xml);
+  for(let i=files.length-1;i>=0;i--)if(/^xl\/externalLinks\//.test(files[i].name))files.splice(i,1);
+  ['xl/_rels/workbook.xml.rels','[Content_Types].xml','xl/workbook.xml'].forEach(nm=>{const f=files.find(x=>x.name==nm);
+   if(f)f.data=new TextEncoder().encode(new TextDecoder().decode(f.data)
+    .replace(/<(?:Relationship|Override)\b[^>]*externalLink[^>]*\/>/g,'')
+    .replace(/<externalReferences>[\s\S]*?<\/externalReferences>/g,''))});
   const enc2=new TextEncoder(),dec2=new TextDecoder();
   // Bo calcChain cu (cong thuc/dong da doi) kem quan he + content-type, tranh Excel bao sua chua
   for(let i=files.length-1;i>=0;i--)if(files[i].name=='xl/calcChain.xml')files.splice(i,1);
