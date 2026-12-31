@@ -2400,81 +2400,104 @@ async function ctvPdfFill(d,share,ret){
  for(const [src,idx] of secs){
   if(pages.length%2==1)pages.push(out.addPage([595.3,841.9]));
   starts.push(pages.length);
+  if(is26&&src===tt){
+   /* form gốc trang 1 trống 138pt giữa Bên B và Điều 1, trang 2 chỉ 6 dòng: gộp cho cân trang, giữ nguyên chữ */
+   const H0=841.9,mp=out.addPage([595.3,H0]);pages.push(mp);
+   const sl=async(pg,a,b,up)=>{const e=await out.embedPage(pg,{left:0,bottom:H0-b,right:595.3,top:H0-a});mp.drawPage(e,{x:0,y:H0-b+up})};
+   await sl(src.getPage(0),0,232,0);await sl(src.getPage(0),232,345,22);await sl(src.getPage(0),450,841.9,144);await sl(src.getPage(1),40,170,-575);
+   const cp=await out.copyPages(src,[2,3]);cp.forEach(p=>{out.addPage(p);pages.push(p)});
+   continue;
+  }
+  if(is26&&src===pl26){
+   const cp0=await out.copyPages(src,[0]);cp0.forEach(p=>{out.addPage(p);pages.push(p)});
+   const Hp=792,mp=out.addPage([612,Hp]);pages.push(mp);
+   const slp=async(pg,a,b,up)=>{const e=await out.embedPage(pg,{left:0,bottom:Hp-b,right:612,top:Hp-a});mp.drawPage(e,{x:0,y:Hp-b+up})};
+   await slp(src.getPage(1),0,125,0);await slp(src.getPage(1),140,420,32);await slp(src.getPage(1),420,792,55);
+   await slp(src.getPage(2),20,85,-652);await slp(src.getPage(2),100,165,-618);
+   /* bỏ dòng Trả về lần 4 và trang thừa chứa nó theo yêu cầu user 31/12 */
+   continue;
+  }
   const cp=await out.copyPages(src,idx);
   cp.forEach(p=>{out.addPage(p);pages.push(p)});
  }
- const H=841.9,fit=(f,tx,sz,mw)=>{let s=sz;while(s>7&&f.widthOfTextAtSize(tx,s)>mw)s-=.5;return s};
- const F=(pg,x,y,w,tx,o={})=>{if(tx==null||tx==='')tx='........................';tx=String(tx);const sz=o.size||13,f=o.bold?bold:reg;
-  pg.drawRectangle({x:x-2,y:H-y-16,width:w+4,height:17,color:rgb(1,1,1)});
-  const s=fit(f,tx,sz,w),tw=f.widthOfTextAtSize(tx,s);
-  pg.drawText(tx,{x:o.center?x+(w-tw)/2:x,y:H-y-13,size:s,font:f,color:rgb(0,0,0)})};
- const wrap=(pg,x,y,w,tx,o={})=>{const sz=o.size||13,f=o.bold?bold:reg,words=String(tx).split(/\s+/),lines=[];let line='';
-  for(const wd of words){const t=line?line+' '+wd:wd;if(f.widthOfTextAtSize(t,sz)>w&&line){lines.push(line);line=wd}else line=t}
-  if(line)lines.push(line);
-  lines.forEach((l,i)=>pg.drawText(l,{x,y:H-y-13-i*(o.lh||16),size:sz,font:f,color:rgb(0,0,0)}));return lines.length};
+ const H=841.9,fit=(f,tx,sz,mw)=>{let s=sz;while(s>5&&f.widthOfTextAtSize(tx,s)>mw)s-=.5;return s};
+ const fJobs=[];
+ const F=(pg,x,y,w,tx,o={})=>{if(tx==null||tx==='')tx='';fJobs.push({pg,x,y,w,tx:String(tx),o})};
+ const flushF=()=>{fJobs.forEach(j=>{if(!j.o.norect)j.pg.drawRectangle({x:j.x-2,y:H-j.y-16,width:j.w+4,height:17,color:rgb(1,1,1)})});
+  fJobs.forEach(j=>{const sz=j.o.size||12,f=j.o.bold?bold:reg,s=fit(f,j.tx,sz,j.w),tw=f.widthOfTextAtSize(j.tx,s);
+   j.pg.drawText(j.tx,{x:j.o.center?j.x+(j.w-tw)/2:j.x,y:H-j.y-13,size:s,font:f,color:rgb(0,0,0)})})};
+ const wrap=(pg,x,y,w,tx,o={})=>{const f=o.bold?bold:reg;let sz=o.size||12,lines=[];
+  const mk=s=>{const words=[];String(tx).split(/\s+/).forEach(wd=>{while(f.widthOfTextAtSize(wd,s)>w&&wd.length>1){let k=wd.length-1;while(k>1&&f.widthOfTextAtSize(wd.slice(0,k),s)>w)k--;words.push(wd.slice(0,k));wd=wd.slice(k)}words.push(wd)});const ls=[];let line='';
+   for(const wd of words){const t=line?line+' '+wd:wd;if(f.widthOfTextAtSize(t,s)>w&&line){ls.push(line);line=wd}else line=t}
+   if(line)ls.push(line);return ls};
+  lines=mk(sz);while(lines.length>4&&sz>8.5){sz-=.5;lines=mk(sz)}
+  const lh=(o.lh||16)*sz/(o.size||12);
+  lines.forEach((l,i)=>pg.drawText(l,{x,y:H-y-13-i*lh,size:sz,font:f,color:rgb(0,0,0)}));return lines.length};
  const dots=v=>v||'........................';
  /* thỏa thuận: 2 bản, trang 1 và trang ký */
  [starts[0],starts[1]].forEach(b=>{
   const p=pages[b];
   if(is26){
-   F(p,78.3,74,70,d.pid);F(p,463.8,74,65,ctvDmy(d.sign));
-   F(p,214.3,192,345,d.ctv,{bold:true});
-   F(p,214.3,214.8,345,dots(d.addr));
-   F(p,214.3,248.7,200,d.phone);
-   F(p,214.3,265.1,220,d.cccd);
-   F(p,214.3,282.3,220,d.acct);
-   F(p,214.3,299.6,300,d.bank);
-   F(p,214.3,316.8,300,d.branch);
-   F(p,214.3,334.1,345,d.n);
-   F(pages[b+3],360,380,160,d.ctv,{bold:true,center:true});
+   const signD=d.sign||d.from||'2026-01-02';
+   p.drawRectangle({x:60,y:H-71.6-16,width:110,height:17,color:rgb(1,1,1)});F(p,95,71.6,75,'ID '+(d.pid||''),{norect:true});F(p,466,71.6,62,ctvDmy(signD)); /* chừa trống sau Số:. để ghi số tay */
+   F(p,214.3,188,345,d.ctv,{bold:true});
+   F(p,214.3,207.2,345,dots(d.addr));
+   F(p,214.3,221.7,200,d.phone);
+   F(p,214.3,235.5,220,d.cccd);
+   F(p,214.3,249.3,220,d.acct);
+   F(p,214.3,263.1,300,d.bank);
+   F(p,214.3,276.9,300,d.branch);
+   F(p,214.3,290.7,345,d.n);
+   [0,1,2].forEach(i=>{const hp=pages[b+i];hp.drawRectangle({x:448,y:H-40,width:130,height:27,color:rgb(1,1,1)});F(hp,455,19.4,111,'Mẫu 2026 – '+String(d.lv).charAt(0)+' - CTV',{size:11,center:true,norect:true});hp.drawRectangle({x:452,y:H-36,width:115,height:20,borderColor:rgb(0,0,0),borderWidth:.7})});
+   F(pages[b+2],335,377.6,160,d.ctv,{bold:true,center:true});
    return;
   }
-  F(p,53.6,74.7,34,d.stt);F(p,114.6,74.7,70,d.pid);
-  F(p,498.6,74.7,58,ctvDmy(d.sign));
-  F(p,169.2,191.1,390,d.ctv+'.',{bold:true});
-  F(p,126.9,204.9,430,dots(d.addr)+'.');
-  F(p,157.5,218.7,400,d.phone);
-  F(p,157.6,232.5,200,(d.cccd||'')+'.');
-  F(p,203.2,246.3,200,(d.acct||'')+'.');
-  F(p,157.6,260.1,200,(d.bank||'')+'.');
-  F(p,157.6,273.9,200,(d.branch||'')+'.');
-  F(p,175.9,287.7,390,d.n+'.');
-  F(p,475.7,365.7,60,ctvDmy(d.from));
-  F(p,114.2,379.5,62,ctvDmy(d.to)+':');
-  F(pages[b+2],362.4,423.7,120,d.ctv,{bold:true,center:true});
+  F(p,53.6,72.3,34,d.stt);F(p,114.6,72.3,70,d.pid);
+  F(p,498.6,72.3,58,ctvDmy(d.sign));
+  F(p,169.2,188.7,390,d.ctv+'.',{bold:true});
+  F(p,126.9,202.5,430,dots(d.addr)+'.');
+  F(p,157.5,216.3,400,d.phone);
+  F(p,157.6,230.1,200,(d.cccd||'')+'.');
+  F(p,203.2,243.9,200,(d.acct||'')+'.');
+  F(p,157.6,257.7,200,(d.bank||'')+'.');
+  F(p,157.6,271.5,200,(d.branch||'')+'.');
+  F(p,179,285.3,390,d.n+'.');
+  F(p,475.7,363.3,60,ctvDmy(d.from));
+  F(p,114.2,377.1,62,ctvDmy(d.to)+':');
+  F(pages[b+2],355,421.3,120,d.ctv,{bold:true,center:true});
  });
  /* giấy xác nhận tài khoản */
  const xn=pages[starts[2]];
- F(xn,177.5,85.2,55,d.stt);F(xn,242.5,85.2,70,d.pid);
- F(xn,140.4,223,90,ctvDmy(d.sign));
- F(xn,140.4,262,420,d.n);F(xn,140.4,282.1,420,d.addr);
- F(xn,140.4,418,420,d.ctv);F(xn,140.4,457,420,d.acct);
- F(xn,140.4,496,420,d.bank);F(xn,140.4,535,420,d.branch);
- F(xn,140.4,574,420,d.branch);
- F(xn,375.4,640.1,185,d.n);
- F(xn,313.8,743.6,120,d.ctv,{bold:true,center:true});
+ xn.drawRectangle({x:175.5,y:H-82.8-16,width:110,height:17,color:rgb(1,1,1)});F(xn,214.7,82.8,70,'. ID: '+(d.pid||''),{norect:true}); /* chừa trống sau Số : để ghi số tay, . ID về vị trí form gốc */
+ xn.drawRectangle({x:138,y:H-226,width:424,height:14,color:rgb(1,1,1)});F(xn,140.4,227,90,ctvDmy(is26?(d.sign||d.from||'2026-01-02'):d.sign));
+ xn.drawRectangle({x:138,y:H-262-16,width:424,height:17,color:rgb(1,1,1)});xn.drawRectangle({x:138,y:H-301,width:424,height:26,color:rgb(1,1,1)});F(xn,140.4,266,420,d.n);xn.drawRectangle({x:138,y:H-306.1-16,width:424,height:17,color:rgb(1,1,1)});F(xn,140.4,306.1,420,d.addr);
+ [418,457,496,535,574].forEach(yy=>xn.drawRectangle({x:138,y:H-yy-16,width:424,height:17,color:rgb(1,1,1)}));F(xn,140.4,422,420,d.ctv);F(xn,140.4,461,420,d.acct);
+ F(xn,140.4,500,420,d.bank);F(xn,140.4,539,420,d.branch);
+ F(xn,140.4,578,420,d.branch);
+ F(xn,375.4,637.7,185,d.n);
+ F(xn,313.8,741.2,120,d.ctv,{bold:true,center:true});
  let si=3;
  /* giấy ủy quyền */
  if(!same){
   const uq=pages[starts[si++]];
-  F(uq,28.4,109.9,220,d.n,{bold:true});
+  F(uq,28.4,107.5,220,d.n,{bold:true});
   uq.drawRectangle({x:26,y:H-183.5-76,width:545,height:80,color:rgb(1,1,1)});
-  wrap(uq,28.4,183.5,540,`Tôi người ký tên dưới đây, là người đại diện hợp pháp của Nhà thuốc: ${d.n}, được thành lập và hoạt động theo Giấy chứng nhận đăng ký kinh doanh số: ${dots(d.dkkd)} Do ${dots(d.noidkkd)}, cấp ngày: ${ctvDmy(d.ngaydkkd)}; địa chỉ kinh doanh tại (địa chỉ) ${dots(d.addr)}. Tôi ủy quyền cho`,{lh:19,size:12});
-  F(uq,151.4,266.3,400,d.ctv);F(uq,151.4,293.9,300,d.cccd);
-  F(uq,151.4,307.7,120,ctvDmy(d.ngaycccd));F(uq,151.4,321.5,400,d.noicccd);
-  F(uq,140,431.2,320,d.ctv);
-  F(uq,150.8,470.8,400,d.chu);F(uq,150.8,498.4,300,d.cccdchu);
-  F(uq,150.8,512.2,120,ctvDmy(d.ngaycccdchu));F(uq,150.8,526,400,d.noicccdchu);
-  const sp=(d.sign||'').split('-');
-  F(uq,28.4,561.6,540,sp.length==3?`Giấy ủy quyền này có giá trị từ ngày ${+sp[2]} tháng ${+sp[1]} năm ${sp[0]} cho đến khi có văn bản sửa đổi.`:'Giấy ủy quyền này có giá trị từ ngày ........................ cho đến khi có văn bản sửa đổi.');
-  F(uq,343.1,692.7,120,d.chu,{bold:true,center:true});
+  wrap(uq,28.4,183.5,532,`Tôi người ký tên dưới đây, là người đại diện hợp pháp của Nhà thuốc: ${d.n}, được thành lập và hoạt động theo Giấy chứng nhận đăng ký kinh doanh số: ${dots(d.dkkd)} Do ${dots(d.noidkkd)}, cấp ngày: ${ctvDmy(d.ngaydkkd)}; địa chỉ kinh doanh tại (địa chỉ) ${dots(d.addr)}. Tôi ủy quyền cho`,{lh:18,size:11.5});
+  F(uq,151.4,263.9,400,d.ctv);F(uq,151.4,277.7,200,'CHỦ');F(uq,151.4,291.5,300,d.cccd);
+  F(uq,151.4,305.3,120,ctvDmy(d.ngaycccd));F(uq,151.4,319.1,400,d.noicccd);
+  F(uq,152,428.8,320,d.ctv);
+  F(uq,150.8,468.4,400,d.chu);F(uq,150.8,482.2,200,'DƯỢC SĨ');F(uq,150.8,496,300,d.cccdchu);
+  F(uq,150.8,509.8,120,ctvDmy(d.ngaycccdchu));F(uq,150.8,523.6,400,d.noicccdchu);
+  const sp=((is26?(d.sign||d.from||'2026-01-02'):d.sign)||'').split('-');
+  F(uq,28.4,559.2,540,sp.length==3?`Giấy ủy quyền này có giá trị từ ngày ${+sp[2]} tháng ${+sp[1]} năm ${sp[0]} cho đến khi có văn bản sửa đổi.`:'Giấy ủy quyền này có giá trị từ ngày ........................ cho đến khi có văn bản sửa đổi.');
+  F(uq,343.1,690.3,120,d.chu,{bold:true,center:true});
  }
  if(is26){
   /* phụ lục checklist 2026, không biên bản thanh lý */
   const q1=pages[starts[si]],q2=pages[starts[si]+1];
-  F(q1,231.4,265.5,205,d.n);F(q1,459.4,265.5,95,d.pid);
-  F(q1,217.4,292.3,215,'HUỲNH NGUYỄN QUANG THÀNH');F(q1,490.8,292.3,60,'HỒ CHÍ MINH');
-  F(q1,212.3,319.1,240,'LÊ HOÀNG');
+  F(q1,231.4,265.4,205,d.n);F(q1,459.4,265.4,95,d.pid);
+  F(q1,217.4,292.2,219,'HUỲNH NGUYỄN QUANG THÀNH');F(q1,492.5,292.2,67.5,'HỒ CHÍ MINH');
+  F(q1,212.3,319,245,'LÊ HOÀNG');
   const tick=(pg,y)=>{const b=H-y-13;pg.drawLine({start:{x:77,y:b+3},end:{x:80,y:b},thickness:1.6,color:rgb(0,0,0)});pg.drawLine({start:{x:80,y:b},end:{x:86,y:b+8},thickness:1.6,color:rgb(0,0,0)})};
   [437.1,455.9,474.7,512.3,549.9,587.5,643.9,662.7,700.3].forEach(y=>tick(q1,y));
   if(!same)tick(q1,737.9);
@@ -2482,22 +2505,23 @@ async function ctvPdfFill(d,share,ret){
  }else{
  /* phụ lục checklist */
  const pl=pages[starts[si++]];
- F(pl,349.6,121.2,40,d.stt);F(pl,395.4,121.2,40,d.pid);
- F(pl,191.4,159.1,70,d.n);F(pl,264.4,159.1,60,d.pid);
+ F(pl,349.6,118.8,60,d.stt);F(pl,395.4,118.8,70,d.pid);
+ F(pl,191.4,156.7,70,d.n);F(pl,264.4,156.7,60,d.pid);
  if(same)pl.drawRectangle({x:87,y:H-602.2-34,width:20,height:36,color:rgb(1,1,1)});
  
  /* biên bản thanh lý */
  const t1=pages[starts[si]],t2=pages[starts[si]+1],soTT=d.madau?d.madau+' - '+d.pid:d.pid;
- F(t1,281.6,109.4,90,d.pid+'/BBTL',{center:true});
- F(t1,258,129.7,110,soTT);
- F(t1,197.3,186.2,110,soTT);
- F(t1,197.2,395.4,360,d.ctv,{bold:true});
- F(t1,112.2,416.7,450,d.addr);F(t1,127.5,437.9,300,d.phone);
- F(t1,144.9,459.2,300,d.cccd);F(t1,191.8,480.4,300,d.acct);
- F(t1,129.6,501.7,100,d.bank);F(t1,234.5,501.7,200,d.branch);
- F(t1,164.5,522.9,390,d.n);
- F(t2,366.2,433.7,120,d.ctv,{bold:true,center:true});
+ F(t1,281.6,107,90,d.pid+'/BBTL',{center:true});
+ F(t1,258,127.3,130,soTT);
+ F(t1,197.3,183.8,130,soTT);
+ F(t1,197.2,393,360,d.ctv,{bold:true});
+ F(t1,112.2,414.3,450,d.addr);F(t1,127.5,435.5,300,d.phone);
+ F(t1,144.9,456.8,300,d.cccd);F(t1,191.8,478,300,d.acct);
+ F(t1,129.6,499.3,100,d.bank);F(t1,234.5,499.3,200,d.branch);
+ F(t1,164.5,520.5,390,d.n);
+ F(t2,366.2,431.3,120,d.ctv,{bold:true,center:true});
  }
+ flushF();
  const bytes=await out.save();
  if(ret)return bytes;
  await DL.save({filename:'Ho so CTV - '+d.n+'.pdf',data:bytes,mimeType:'application/pdf',folder:ctvFolder(d),share:share!==false});
