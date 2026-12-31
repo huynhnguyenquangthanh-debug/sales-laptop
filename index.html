@@ -2,7 +2,7 @@
 <html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SALES</title>
-<meta id="mtc" name="theme-color" content="#2b2b2b"><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-v3.png"><link rel="apple-touch-icon" href="icon-v3.png"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
+<meta id="mtc" name="theme-color" content="#f4f4f5"><meta name="color-scheme" content="light dark"><link rel="icon" href="icon-v3.png"><link rel="apple-touch-icon" href="icon-v3.png"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
 <script>try{const m=localStorage.getItem('dh-theme'),dk=window.AndroidBridge&&typeof window.AndroidBridge.isSystemDark==='function'?window.AndroidBridge.isSystemDark():window.matchMedia('(prefers-color-scheme:dark)').matches;document.documentElement.setAttribute('data-theme',(m==='light'||m==='dark')?m:(dk?'dark':'light'))}catch(e){}</script>
 <link rel="stylesheet" href="css/fonts.css">
 <script src="js/xlsx.full.min.js"></script>
@@ -1369,7 +1369,7 @@ function applyTheme(m,anim){
  if(m!=null){themeMode=m;try{localStorage.setItem(TK,m)}catch(e){}}
  if(false){const r=document.documentElement;r.classList.add('theme-anim');clearTimeout(thT);thT=setTimeout(()=>r.classList.remove('theme-anim'),380)}
  const dk=isDarkNow(),r=document.documentElement;r.setAttribute('data-theme',dk?'dark':'light');
- const mtc=$('#mtc');if(mtc)mtc.setAttribute('content','#2b2b2b');
+ const mtc=$('#mtc');if(mtc)mtc.setAttribute('content',dk?'#0a0a0b':'#f4f4f5');
  if(window.AndroidBridge&&typeof window.AndroidBridge.setTheme==='function'){try{window.AndroidBridge.setTheme(dk)}catch(e){}}
  applyDayColor();
 }
@@ -2941,7 +2941,7 @@ function ckQ12Parse(rows){
 function ckData(Y,Q,qi,qm,paid){
  const app=S.pharm.filter(ph=>ph.ck).map(ph=>{const key=phKey(ph),a=qm[key]||[0,0,0,0],ds=qi.reduce((t,i)=>t+a[i],0),r=rate(ph,ds);return{key,n:ph.n,hc:ph.hc||'',ds,dsApp:ds,r,rApp:r,ck:ds*r,ckApp:ds*r,lv:ph.ck,pd:paid[key]||'',locked:ckIsLockedPh(ph,Y,Q)}}).filter(x=>x.ds>0);
  const withLocked=rows=>{if(!(Y==2026&&Q=='Quý 1+2'))return rows;rows.forEach(x=>x.locked=ckIsLockedHc(x.hc,Y,Q));S.pharm.forEach(ph=>{if(!ckIsLockedPh(ph,Y,Q))return;if(rows.some(x=>ckHcNorm(x.hc)===ckHcNorm(ph.hc)))return;const a=app.find(x=>ckHcNorm(x.hc)===ckHcNorm(ph.hc));rows.push(a||{key:phKey(ph),n:ph.n,hc:ph.hc||'',ds:0,dsApp:0,r:0,rApp:0,ck:0,ckApp:0,lv:ph.ck||'',pd:'',locked:true})});return rows};
- if(Y==2026&&Q=='Quý 3'){const rows=CKQ3_2026.map(x=>{const ph=S.pharm.find(p=>ctvNorm(p.hc)==ctvNorm(x.hc)),n=ph?ph.n:x.n,key=ph?phKey(ph):'hc:'+String(x.hc).trim().toUpperCase(),a=qm[key]||[0,0,0,0],dsA=qi.reduce((t,i)=>t+a[i],0);const rA=ph?rate(ph,dsA):0;return{key,n,fn:x.n,hc:x.hc,ds:x.ds,dsApp:dsA,r:x.r,rApp:rA,ck:x.ck,ckApp:dsA*rA,lv:x.lv,pd:paid[key]||''}});return{rows:withLocked(rows),app,cty:true}}
+ if(Y==2026&&Q=='Quý 3'){const src=(S.ckq3&&Array.isArray(S.ckq3.rows)&&S.ckq3.rows.length)?S.ckq3.rows:CKQ3_2026;const rows=src.map(x=>{const ph=S.pharm.find(p=>ctvNorm(p.hc)==ctvNorm(x.hc)),n=ph?ph.n:x.n,key=ph?phKey(ph):'hc:'+String(x.hc).trim().toUpperCase(),a=qm[key]||[0,0,0,0],dsA=qi.reduce((t,i)=>t+a[i],0);const rA=ph?rate(ph,dsA):0;return{key,n,fn:x.n,hc:x.hc,ds:x.ds,dsApp:dsA,r:x.r,rApp:rA,ck:x.ck,ckApp:dsA*rA,lv:x.lv,pd:paid[key]||''}});return{rows:withLocked(rows),app,cty:true}}
  if(Y==2026&&Q=='Quý 1+2'&&S.ckq12&&Array.isArray(S.ckq12.rows)&&S.ckq12.rows.length){const rows=S.ckq12.rows.map(x=>{const ph=S.pharm.find(p=>ctvNorm(p.hc)==ctvNorm(x.hc)),n=ph?ph.n:x.n,key=ph?phKey(ph):'hc:'+String(x.hc).trim().toUpperCase(),a=qm[key]||[0,0,0,0],dsA=qi.reduce((t,i)=>t+a[i],0);const rA=ph?rate(ph,dsA):0;return{key,n,fn:x.n,hc:x.hc,ds:dsA,dsApp:dsA,r:rA,rApp:rA,ck:x.ck,ckApp:dsA*rA,lv:ph?ph.ck:'',file:1,pd:paid[key]||x.pd||(x.paid?'paid':'')}});return{rows:withLocked(rows),app,cty:true,file:true,totLabel:'Tổng theo file TH_NH'}}
  return{rows:withLocked([...app]),app,cty:false};
 }
@@ -4513,7 +4513,7 @@ try{Object.assign(sbMeta,JSON.parse(localStorage.getItem(SB_MK)||'{}'))}catch(e)
 function sbSaveMeta(){try{localStorage.setItem(SB_MK,JSON.stringify(sbMeta))}catch(e){}}
 function sbSaveAuth(){try{if(sbAuth)localStorage.setItem(SB_AK,JSON.stringify(sbAuth));else localStorage.removeItem(SB_AK)}catch(e){}}
 function sbMarkDirty(){if(sbApplying)return;sbMeta.localAt=Date.now();sbMeta.dirty=1;sbMeta.gen=(sbMeta.gen||0)+1;sbSaveMeta();if(typeof bkSchedule==='function')bkSchedule();if(sbAuth){clearTimeout(sbTimer);sbTimer=setTimeout(()=>sbSync(0),8000)}}
-function sbPayload(){const c=JSON.parse(JSON.stringify(S));delete c.src;delete c.srcWrite;delete c.srcBaseHash;delete c.srcDel;delete c.apk;c._meta={dev:devInfo().id,label:devInfo().label,at:Date.now()};const strip=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&(v.length>20000||v.startsWith('data:')))delete o[k];else strip(v)}};strip(c);return c}
+function sbPayload(){const c=JSON.parse(JSON.stringify(S));if((!c.ckq3||!Array.isArray(c.ckq3.rows)||!c.ckq3.rows.length)&&typeof CKQ3_2026!=='undefined'&&CKQ3_2026.length)c.ckq3={at:'2026-12-31',rows:CKQ3_2026};delete c.src;delete c.srcWrite;delete c.srcBaseHash;delete c.srcDel;delete c.apk;c._meta={dev:devInfo().id,label:devInfo().label,at:Date.now()};const strip=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&(v.length>20000||v.startsWith('data:')))delete o[k];else strip(v)}};strip(c);return c}
 function sbHasData(d){return !!(d&&((d.orders&&d.orders.length)||(d.pharm&&d.pharm.length)))}
 function sbIsSample(d){if(!d)return false;const ph=d.pharm||[],od=d.orders||[];return ph.some(x=>/NHÀ THUỐC MẪU/i.test(x.n||''))||od.some(o=>/^mau-/i.test(String(o.id||''))||/NHÀ THUỐC MẪU/i.test(o.name||''))}
 function sbGuardLocal(){if(!sbHasData(S)||!(S.pharm||[]).length)throw new Error('máy đang trống, không đẩy đè cloud');if(sbIsSample(S))throw new Error('dữ liệu mẫu, không đẩy lên cloud')}
