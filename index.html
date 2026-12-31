@@ -2057,6 +2057,10 @@ function ctvCard(){
  <label>Năm hồ sơ</label><div class="lf-chips" style="margin:4px 0 8px">${[2025,2026].map(y=>`<button type="button" class="lf-chip${ctvYr===y?' on':''}" data-ctvyr="${y}">${y}${y===2025?' · kèm thanh lý':' · không thanh lý'}</button>`).join('')}</div>
  <label>Cấp cộng tác viên ${ctvYr}</label><div class="ctv-lv-grid" id="ctvLvGrid">${ctvLvGridHtml()}</div>
  ${ctvSel&&ctvDup(ctvSel,c).length?`<div class="ctv-grp" style="border-color:#c0392b"><b style="color:#c0392b">⚠️ Trùng thông tin</b><small>${esc(ctvDup(ctvSel,c).join(' · '))}. Kiểm tra lại trước khi xuất.</small></div>`:''}
+ <div class="ctv-grp"><b>Xuất hồ sơ nhà đang chọn</b><small>PDF/zip: nhà đang chọn · Hakuhodo: tất cả.</small>
+ <button class="pri act-pri" data-ctvpdf="1">Xuất PDF hồ sơ nhà đang chọn</button>
+ <div class="act-grid"><button class="act-tile" data-ctvzip="1"><b>Đóng gói zip</b><small>1 file zip gồm PDF hồ sơ + 4 ảnh của nhà đang chọn</small></button>
+ <button class="act-tile" data-ctvxl="1"><b>Form Hakuhodo</b><small>Excel đăng ký tài khoản của TẤT CẢ nhà đã lưu</small></button></div></div>
  ${ctvGroups(c,ph)}
  ${ctvImgs(c)}
  <div class="ctv-grp"><b>6 · Nhập hàng loạt</b><small>Dán bảng Excel, mỗi nhà 1 dòng: STT, ID, Tên, Cấp, Người nhận, Địa chỉ, SĐT, CCCD, Tài khoản, Ngân hàng, Chi nhánh. → tên; không khớp liệt kê riêng.</small>
@@ -2065,11 +2069,7 @@ function ctvCard(){
  <button type="button" class="act-tile" data-ctvhk="1"><b>Nạp file Hakuhodo</b><small>Đọc file đăng ký tài khoản</small></button></div>
  <input type="file" id="ctvhks" accept=".xlsx,.xls" class="f-hid">
  ${ctvImpMsg?`<small style="white-space:pre-line">${esc(ctvImpMsg)}</small>`:''}</div>
- ${ctvListHtml()}
- <div class="ctv-grp"><b>7 · Xuất hồ sơ nhà đang chọn</b><small>PDF/zip: nhà đang chọn · Hakuhodo: tất cả.</small>
- <button class="pri act-pri" data-ctvpdf="1">Xuất PDF hồ sơ nhà đang chọn</button>
- <div class="act-grid"><button class="act-tile" data-ctvzip="1"><b>Đóng gói zip</b><small>1 file zip gồm PDF hồ sơ + 4 ảnh của nhà đang chọn</small></button>
- <button class="act-tile" data-ctvxl="1"><b>Form Hakuhodo</b><small>Excel đăng ký tài khoản của TẤT CẢ nhà đã lưu</small></button></div></div></div>`
+ ${ctvListHtml()}</div>`
 }
 
 const CTVIMG=[['dkkd','Giấy ĐKKD','DKKD'],['cccd1','CCCD mặt trước','CCCD-mat-truoc'],['cccd2','CCCD mặt sau','CCCD-mat-sau'],['acct','Ảnh số tài khoản','Tai-khoan-ngan-hang']];
