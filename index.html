@@ -2019,10 +2019,10 @@ async function ckBatch(){if((($('#ckd')&&$('#ckd').value)||td())>='2027-01-01')r
  toast('Xuất CKTM xong '+ok+' nhà'+(skip.length?' · bỏ qua '+skip.length+' nhà thiếu thông tin hoặc lỗi':''))}
 
 /* Hồ sơ CTV Hisamitsu: thỏa thuận + xác nhận TK + ủy quyền + phụ lục + thanh lý, form Excel Hakuhodo */
-let ctvSel='',ctvSgl=[],ctvYr=Math.min(2026,Math.max(2025,new Date().getFullYear())),ctvLv='',xseg='c',ctvFlt='',ctvImpMsg='';
-const CTVLV={2025:[['S2','S2 · 4tr/quý'],['S3','S3 · 8tr/quý']],2026:[['S26','S · 1,9tr/quý'],['A26','A · 1,3tr/quý'],['B26','B · 1tr/quý'],['C26','C · 0,64tr/quý']]};
-function ctvLvFor(c,yr){c=c||{};yr=+yr||ctvYr;const v=c['lv'+yr];if(CTVLV[yr].some(x=>x[0]===v))return v;const old=(!c.lvYr||+c.lvYr===yr)?String(c.lv||'').toUpperCase():'';if(yr===2025&&/^S[23]$/.test(old))return old;if(yr===2026){if(/^[SABC]26$/.test(old))return old;if(/^[SABC]$/.test(old))return old+'26'}return ''}
-function ctvSetLv(c,lv,yr){yr=+yr||ctvYr;c['lv'+yr]=lv;c.lv=lv;c.lvYr=yr;return lv}
+let ctvSel='',ctvSgl=[],ctvYr=Math.min(2027,Math.max(2025,new Date().getFullYear())),ctvLv='',xseg='c',ctvFlt='',ctvImpMsg='';
+const CTVLV={2025:[['S2','S2 · 4tr/quý'],['S3','S3 · 8tr/quý']],2026:[['S26','S · 1,9tr/quý'],['A26','A · 1,3tr/quý'],['B26','B · 1tr/quý'],['C26','C · 0,64tr/quý']],2027:[['27','Không ghi cấp · tự ghi tay cấp + phí']]};
+function ctvLvFor(c,yr){c=c||{};yr=+yr||ctvYr;if(yr===2027)return '27';const v=c['lv'+yr];if(CTVLV[yr].some(x=>x[0]===v))return v;const old=(!c.lvYr||+c.lvYr===yr)?String(c.lv||'').toUpperCase():'';if(yr===2025&&/^S[23]$/.test(old))return old;if(yr===2026){if(/^[SABC]26$/.test(old))return old;if(/^[SABC]$/.test(old))return old+'26'}return ''}
+function ctvSetLv(c,lv,yr){yr=+yr||ctvYr;c['lv'+yr]=lv;if(yr!==2027){c.lv=lv;c.lvYr=yr}return lv}
 function ctvLvGridHtml(){return `<button type="button" class="lf-chip${ctvLv?'':' on'}" data-ctvlv="">Chưa chọn cấp</button>`+CTVLV[ctvYr].map(([l,t])=>`<button type="button" class="lf-chip${ctvLv===l?' on':''}" data-ctvlv="${l}">${t}</button>`).join('')}
 const CTVF=[['stt','Số thứ tự (STT)','number','VD: 1'],['pid','ID nhà thuốc','text','VD: 44796'],['ctv','Tên người nhận phí (Cộng Tác Viên)','text','Họ tên người nhận phí'],['addr','Địa chỉ nhà thuốc','text','Địa chỉ đầy đủ'],['phone','Điện thoại','tel','Số điện thoại'],['cccd','Số CCCD người nhận phí','text','12 số CCCD'],['acct','Số tài khoản','text','Số tài khoản ngân hàng'],['bank','Ngân hàng','text','VD: VCB'],['branch','Chi nhánh','text','VD: HCM'],['sign','Ngày ký thỏa thuận','date',''],['from','Từ ngày','date',''],['to','Đến ngày','date',''],['madau','Mã đầu (cho biên bản thanh lý)','text','Mã đầu trong file dữ liệu'],['mst','Mã số thuế nhà thuốc','text','Để trống nếu chưa có'],['vneid','Địa chỉ VNEID người nhận phí','text','Địa chỉ trên VNEID'],['chu','Tên chủ nhà thuốc trên ĐKKD','text','Dược sĩ chủ nhà thuốc'],['dkkd','Số ĐKKD','text','Số giấy đăng ký kinh doanh'],['noidkkd','Nơi cấp ĐKKD','text','Cơ quan cấp ĐKKD'],['ngaydkkd','Ngày cấp ĐKKD','date',''],['ngaycccd','Ngày cấp CCCD người nhận phí','date',''],['noicccd','Nơi cấp CCCD người nhận phí','text','Nơi cấp CCCD'],['cccdchu','Số CCCD chủ nhà thuốc','text','12 số CCCD'],['ngaycccdchu','Ngày cấp CCCD chủ nhà thuốc','date',''],['noicccdchu','Nơi cấp CCCD chủ nhà thuốc','text','Nơi cấp CCCD']];
 function ctvRec(){return ctvSel?((S.ctv||{})[ctvSel]||{}):{}}
@@ -2032,17 +2032,17 @@ const CTVG=[['1 · Nhà thuốc và người nhận phí','Thông tin chính tr�
 ['3 · Thời hạn thỏa thuận','Ngày ký và thời gian hiệu lực.',['sign','from','to','madau']]];
 const CTVG2=['mst','vneid','chu','dkkd','noidkkd','ngaydkkd','ngaycccd','noicccd','cccdchu','ngaycccdchu','noicccdchu'];
 const CTVPAIR=new Set(['stt','pid','bank','branch','sign','from','to','madau','ngaydkkd','ngaycccd','ngaycccdchu']);
-function ctvField(c,ph,k){const f=CTVF.find(x=>x[0]==k);return `<div${k=='madau'?` data-madau="1" style="${ctvYr===2026?'display:none':''}"`:''}><label>${f[1]}</label><input class="ctvf" data-f="${k}" type="${f[2]}" value="${esc(c[k]||(k=='addr'&&ph?ph.a||'':k=='pid'&&ph?ph.pm||'':k=='chu'?c.ctv||'':k=='cccdchu'?c.cccd||'':k=='ngaycccdchu'?c.ngaycccd||'':k=='noicccdchu'?c.noicccd||'':k=='vneid'?c.addr||(ph?ph.a||'':''):''))}" placeholder="${f[3]}"></div>`}
+function ctvField(c,ph,k){const f=CTVF.find(x=>x[0]==k);return `<div${k=='madau'?` data-madau="1" style="${ctvYr>=2026?'display:none':''}"`:''}><label>${f[1]}</label><input class="ctvf" data-f="${k}" type="${f[2]}" value="${esc(c[k]||(k=='addr'&&ph?ph.a||'':k=='pid'&&ph?ph.pm||'':k=='chu'?c.ctv||'':k=='cccdchu'?c.cccd||'':k=='ngaycccdchu'?c.ngaycccd||'':k=='noicccdchu'?c.noicccd||'':k=='vneid'?c.addr||(ph?ph.a||'':''):''))}" placeholder="${f[3]}"></div>`}
 function ctvGroupFields(c,ph,keys){let h='',i=0;while(i<keys.length){if(CTVPAIR.has(keys[i])&&i+1<keys.length&&CTVPAIR.has(keys[i+1])){h+=`<div class="ctv-grid">${ctvField(c,ph,keys[i])}${ctvField(c,ph,keys[i+1])}</div>`;i+=2}else{h+=ctvField(c,ph,keys[i]);i++}}return h}
 function ctvGroups(c,ph){
  const _pr=ctvProgress(c,ctvYr),allF=_pr.fields,filled=allF.filter(([k])=>c[k]||_pr.auto[k]).length,pct=_pr.pct;
- const cnt=keys=>{const ks=keys.filter(k=>k!='mst'&&!(k=='madau'&&ctvYr===2026));return ks.filter(k=>c[k]||_pr.auto[k]).length+'/'+ks.length+' trường'};
+ const cnt=keys=>{const ks=keys.filter(k=>k!='mst'&&!(k=='madau'&&ctvYr>=2026));return ks.filter(k=>c[k]||_pr.auto[k]).length+'/'+ks.length+' trường'};
  return `<div class="ctv-prog"><div class="ctv-prog-row"><span>Tiến độ nhập hồ sơ</span><span>${_pr.done}/${_pr.total} mục · ${pct}%</span></div><div class="ctv-prog-bar"><i style="width:${pct}%"></i></div><small>Tự lưu theo nhà thuốc</small></div>`
  +CTVG.map(([t,sub,keys],i)=>`<details class="ctv-fold"${i==0?' open':''}><summary><span class="ctv-fold-t">${t}</span><span class="ctv-count">${cnt(keys)}</span></summary><small>${sub}</small>${ctvGroupFields(c,ph,keys)}</details>`).join('')
  +`<details class="ctv-fold"${c.chu||c.dkkd?' open':''}><summary><span class="ctv-fold-t">4 · Hồ sơ bổ sung (ủy quyền, ĐKKD, form Excel)</span><span class="ctv-count">${cnt(CTVG2)}</span></summary><small>Tự điền theo người nhận/địa chỉ trên, sửa riêng được.</small>${ctvGroupFields(c,ph,CTVG2)}</details>`;
 }
 
-function ctvProgress(c,yr){yr=+yr||ctvYr;c=c||{};const auto={chu:c.ctv,cccdchu:c.cccd,ngaycccdchu:c.ngaycccd,noicccdchu:c.noicccd,vneid:c.addr};const fields=CTVF.filter(([k])=>k!='mst'&&!(k=='madau'&&yr===2026));const miss=fields.filter(([k])=>!c[k]&&!auto[k]).map(([,t])=>t);if(!ctvLvFor(c,yr))miss.unshift('Cấp cộng tác viên '+yr);const imgs=c.imgs||{};CTVIMG.forEach(([k,t])=>{if(!imgs[k])miss.push('Ảnh '+t)});const total=fields.length+1+CTVIMG.length;return{miss,total,done:total-miss.length,pct:Math.round((total-miss.length)/total*100),fields,auto}}
+function ctvProgress(c,yr){yr=+yr||ctvYr;c=c||{};const auto={chu:c.ctv,cccdchu:c.cccd,ngaycccdchu:c.ngaycccd,noicccdchu:c.noicccd,vneid:c.addr};const fields=CTVF.filter(([k])=>k!='mst'&&!(k=='madau'&&yr>=2026));const miss=fields.filter(([k])=>!c[k]&&!auto[k]).map(([,t])=>t);if(!ctvLvFor(c,yr))miss.unshift('Cấp cộng tác viên '+yr);const imgs=c.imgs||{};CTVIMG.forEach(([k,t])=>{if(!imgs[k])miss.push('Ảnh '+t)});const total=fields.length+1+CTVIMG.length;return{miss,total,done:total-miss.length,pct:Math.round((total-miss.length)/total*100),fields,auto}}
 function ctvMissing(c,yr){return ctvProgress(c,yr).miss}
 function ctvDup(n,c){const dig=x=>(x||'').replace(/\D/g,''),out=[];
  Object.entries(S.ctv||{}).forEach(([m,r])=>{if(m==n)return;
@@ -2056,7 +2056,7 @@ function ctvListHtml(){const recs=Object.entries(S.ctv||{}).sort((a,b)=>(+a[1].s
  return `<div class="ctv-grp"><b>Tiến độ hồ sơ ${ctvYr} (${done}/${recs.length} nhà đủ · ${recs.length?Math.round(done/recs.length*100):0}%)</b><div class="ctv-prog-bar"><i style="width:${recs.length?Math.round(done/recs.length*100):0}%"></i></div>
  ${prob.text?`<small style="color:#c0392b">⚠️ ${esc(prob.text)}</small>`:'<small>Không có vấn đề: đủ hồ sơ, không trùng CCCD/tài khoản.</small>'}
  <div class="lf-chips">${[['','Tất cả'],['miss','Chưa đủ'],['done','Đã đủ']].map(([v,t])=>`<button type="button" class="lf-chip${ctvFlt==v?' on':''}" data-ctvflt="${v}">${t}</button>`).join('')}</div>
- <div class="lg-list">${rows.map(x=>`<button type="button" class="lg-row" data-ctvsel="${x.i}"><span class="lg-l"><b class="lg-name">${x.miss.length?'○':'✓'} ${x.c.stt?esc(x.c.stt)+' · ':''}${esc(x.n)}</b><small class="lg-sub">${x.miss.length?esc(x.miss.slice(0,3).join(', '))+(x.miss.length>3?'…':''):'Đủ trường và ảnh'}</small></span><span class="lg-r"><span class="lg-chip${x.miss.length?'':' done'}">${ctvLvName(ctvLvFor(x.c,ctvYr))} ${ctvYr} · ${x.miss.length?'Thiếu '+x.miss.length+' mục':'Đã đủ'}</span></span></button>`).join('')||'<small>Không có nhà nào ở mục này.</small>'}</div>
+ <div class="lg-list">${rows.map(x=>`<button type="button" class="lg-row" data-ctvsel="${x.i}"><span class="lg-l"><b class="lg-name">${x.miss.length?'○':'✓'} ${x.c.stt?esc(x.c.stt)+' · ':''}${esc(x.n)}</b><small class="lg-sub">${x.miss.length?esc(x.miss.slice(0,3).join(', '))+(x.miss.length>3?'…':''):'Đủ trường và ảnh'}</small></span><span class="lg-r"><span class="lg-chip${x.miss.length?'':' done'}">${ctvLvName(ctvLvFor(x.c,ctvYr))?ctvLvName(ctvLvFor(x.c,ctvYr))+' ':''}${ctvYr} · ${x.miss.length?'Thiếu '+x.miss.length+' mục':'Đã đủ'}</span></span></button>`).join('')||'<small>Không có nhà nào ở mục này.</small>'}</div>
  <button type="button" data-ctvbatch="1" style="width:100%;margin-top:10px">Xuất PDF riêng từng nhà — tất cả ${recs.length} nhà đã lưu</button>
  <button type="button" data-ctvmerged="1" style="width:100%;margin-top:8px">Xuất 1 file PDF gộp hồ sơ tất cả nhà</button>
  <button type="button" data-ctvsum="1" style="width:100%;margin-top:8px">Xuất Excel tổng hợp tiến độ tất cả nhà</button></div>`}
@@ -2065,8 +2065,8 @@ function ctvCard(){
  const saved=Object.keys(S.ctv||{}).length;
  return `<div class="c hoso-card"><span class="ord-chip">Hồ sơ CTV · PDF + Excel</span><b>Hồ sơ khách</b><small>Tự điền mọi tờ · PDF 2 mặt + Hakuhodo${saved?` · đã lưu ${saved} nhà`:''}</small><div class="ctv-grp"><b>Thông tin lưu ở đâu?</b><small>Trong app theo nhà · có trong sao lưu .json. Ảnh/PDF: Documents/DonNhaThuoc/HoSoCTV.</small></div>
  <label style="margin-top:8px">Nhà thuốc</label><div class="inp-w"><input id="ctvn" placeholder="Tìm theo tên, mã HC hoặc ID PM (không cần dấu)" autocomplete="off" value="${esc(ctvSel||'')}"><button type="button" class="clr-btn${ctvSel?' on':''}" data-clr="ctvn" aria-label="Xóa nhà thuốc">×</button></div><div id="ctvs"></div>
- <label>Năm hồ sơ</label><div class="lf-chips" style="margin:4px 0 8px">${[2025,2026].map(y=>`<button type="button" class="lf-chip${ctvYr===y?' on':''}" data-ctvyr="${y}">${y}${y===2025?' · kèm thanh lý':' · không thanh lý'}</button>`).join('')}</div>
- <label>Cấp cộng tác viên ${ctvYr}</label><div class="ctv-lv-grid" id="ctvLvGrid">${ctvLvGridHtml()}</div>
+ <label>Năm hồ sơ</label><div class="lf-chips" style="margin:4px 0 8px">${[2025,2026,2027].map(y=>`<button type="button" class="lf-chip${ctvYr===y?' on':''}" data-ctvyr="${y}">${y}${y===2025?' · kèm thanh lý':y===2027?' · tự ghi cấp/phí':' · không thanh lý'}</button>`).join('')}</div>
+ ${ctvYr===2027?'<div class="ctv-grp"><b>CTV 2027</b><small>Không ghi cấp trong app · tự ghi tay cấp + phí trên bản in</small></div>':`<label>Cấp cộng tác viên ${ctvYr}</label><div class="ctv-lv-grid" id="ctvLvGrid">${ctvLvGridHtml()}</div>`}
  ${ctvSel&&ctvDup(ctvSel,c).length?`<div class="ctv-grp" style="border-color:#c0392b"><b style="color:#c0392b">⚠️ Trùng thông tin</b><small>${esc(ctvDup(ctvSel,c).join(' · '))}. Kiểm tra lại trước khi xuất.</small></div>`:''}
  <div class="ctv-grp"><b>Xuất hồ sơ nhà đang chọn</b><small>PDF/zip: nhà đang chọn · Hakuhodo: tất cả.</small>
  <button class="pri act-pri" data-ctvpdf="1">Xuất PDF hồ sơ nhà đang chọn</button>
@@ -2279,7 +2279,7 @@ function phMatchOld(fp,list,used){return phMatchOldInfo(fp,list,used).i}
 function ctvSug(){const k=noAcc($('#ctvn').value.trim());ctvSgl=k?S.pharm.filter(x=>noAcc(x.n).includes(k)||noAcc(x.hc).includes(k)||String(x.pm||'').includes(k)).map(x=>x.n).slice(0,6):[];if(ctvSgl.length==1&&noAcc(ctvSgl[0])==k)ctvSgl=[];$('#ctvs').innerHTML=ctvSgl.map((n,i)=>{const ph=S.pharm.find(x=>x.n==n);return `<button class="sg-btn" data-ctvs="${i}"><b>${esc(n)}</b>${ph?`<small>${ph.hc?esc(ph.hc)+' · ':''}${ph.pm?'ID '+esc(ph.pm)+' · ':''}${esc(ph.a||'')}</small>`:''}</button>`}).join('')}
 const CTVMIR={ctv:'chu',cccd:'cccdchu',ngaycccd:'ngaycccdchu',noicccd:'noicccdchu',addr:'vneid'};
 function ctvMirror(srcKey){const dstKey=CTVMIR[srcKey];if(!dstKey)return;const src=document.querySelector('.ctvf[data-f="'+srcKey+'"]'),dst=document.querySelector('.ctvf[data-f="'+dstKey+'"]');if(!src||!dst)return;if(!dst.value||dst.dataset.mir===dst.value){dst.value=src.value;dst.dataset.mir=src.value}}
-function ctvFill(){const c=ctvRec(),ph=S.pharm.find(x=>x.n==ctvSel)||{},ck=(S.cktm||{})[ctvSel]||{};ctvLv=ctvLvFor(c,ctvYr);document.querySelectorAll('.ctvf').forEach(e=>{const k=e.dataset.f;e.value=c[k]||(k=='addr'?ck.a||ph.a||'':k=='pid'?ph.pm||'':k=='mst'?ck.mst||'':k=='phone'?ck.tel||'':k=='chu'?ck.rep||'':'')});Object.keys(CTVMIR).forEach(ctvMirror);const g=document.getElementById('ctvLvGrid');if(g)g.innerHTML=ctvLvGridHtml();document.querySelectorAll('[data-ctvyr]').forEach(b=>b.classList.toggle('on',+b.dataset.ctvyr===ctvYr));document.querySelectorAll('[data-madau]').forEach(e=>e.style.display=ctvYr===2026?'none':'')}
+function ctvFill(){const c=ctvRec(),ph=S.pharm.find(x=>x.n==ctvSel)||{},ck=(S.cktm||{})[ctvSel]||{};ctvLv=ctvLvFor(c,ctvYr);document.querySelectorAll('.ctvf').forEach(e=>{const k=e.dataset.f;e.value=c[k]||(k=='addr'?ck.a||ph.a||'':k=='pid'?ph.pm||'':k=='mst'?ck.mst||'':k=='phone'?ck.tel||'':k=='chu'?ck.rep||'':'')});Object.keys(CTVMIR).forEach(ctvMirror);const g=document.getElementById('ctvLvGrid');if(g)g.innerHTML=ctvLvGridHtml();document.querySelectorAll('[data-ctvyr]').forEach(b=>b.classList.toggle('on',+b.dataset.ctvyr===ctvYr));document.querySelectorAll('[data-madau]').forEach(e=>e.style.display=ctvYr>=2026?'none':'')}
 function ctvNextStt(){return Math.max(0,...Object.values(S.ctv||{}).map(c=>+c.stt||0))+1}
 function ctvSave(){if(!ctvSel)return;S.ctv=S.ctv||{};const c=S.ctv[ctvSel]=S.ctv[ctvSel]||{};if(ctvLv)ctvSetLv(c,ctvLv,ctvYr);else{delete c['lv'+ctvYr];if(+c.lvYr===ctvYr){delete c.lv;delete c.lvYr}}document.querySelectorAll('.ctvf').forEach(e=>c[e.dataset.f]=e.value.trim());
  if(!c.stt){c.stt=ctvNextStt();const e=document.querySelector('.ctvf[data-f="stt"]');if(e)e.value=c.stt}
@@ -2295,7 +2295,7 @@ async function ctvPdf(){
  if(!d.pid)return toast('Nhập ID nhà thuốc');
  if(!ctvLvFor(d,ctvYr))return toast('Chưa chọn cấp cộng tác viên '+ctvYr);
  const dup=ctvDup(n,d);if(dup.length)toast('⚠️ '+dup.join(' · '));
- try{await ctvPdfFill(d)}catch(e){toast('Không xuất được PDF, thử lại sau')}
+ try{await ctvPdfFill(Object.assign({},d,{lv:ctvLvFor(d,ctvYr)}))}catch(e){toast('Không xuất được PDF, thử lại sau')}
 }
 function ctvProblems(){const recs=Object.entries(S.ctv||{}),miss=recs.filter(([,c])=>ctvMissing(c).length).length,seen={},dups=[];
  recs.forEach(([n,c])=>{[['CCCD',c.cccd],['Số tài khoản',c.acct]].forEach(([t,v])=>{const d=(v||'').replace(/\D/g,'');if(!d)return;const key=t+d;
@@ -2330,7 +2330,7 @@ async function ctvZipHouse(){const n=($('#ctvn').value||'').trim();if(!n)return 
  ctvSel=n;ctvSave();const d=Object.assign({n},ctvRec());
  if(!d.ctv)return toast('Nhập tên người nhận phí');if(!d.pid)return toast('Nhập ID nhà thuốc');
  if(!ctvLvFor(d,ctvYr))return toast('Chưa chọn cấp cộng tác viên '+ctvYr);
- try{const bytes=await ctvPdfFill(d,false,true),files=[{name:'Ho so CTV - '+n+'.pdf',data:bytes}];let got=0;
+ try{const bytes=await ctvPdfFill(Object.assign({},d,{lv:ctvLvFor(d,ctvYr)}),false,true),files=[{name:'Ho so CTV - '+n+'.pdf',data:bytes}];let got=0;
   for(const [k,,fn] of CTVIMG){try{const blob=await imgGet(n+'|'+k);
    if(blob){files.push({name:fn+'.jpg',data:new Uint8Array(await blob.arrayBuffer())});got++}}catch(e){}}
   await DL.save({filename:'Ho so CTV - '+n+'.zip',data:ctvZip(files),mimeType:'application/zip',folder:ctvFolder(d)});
@@ -2340,11 +2340,11 @@ function ctvMatch(pid,hc,name){const dig=x=>String(x||'').trim();
  if(!ph&&hc)ph=S.pharm.find(x=>ctvNorm(x.hc)==ctvNorm(hc));
  if(!ph&&name)ph=S.pharm.find(x=>x.n==name)||S.pharm.find(x=>ctvNorm(x.n)==ctvNorm(name));
  return ph||null}
-const ctvLvName=lv=>!lv?'Chưa chọn cấp':/26$/.test(lv)?lv[0]:lv;
+const ctvLvName=lv=>!lv||lv==='27'?'':/2[67]$/.test(lv)?lv[0]:lv;
 function ctvApply(ph,vals){S.ctv=S.ctv||{};const c=S.ctv[ph.n]=S.ctv[ph.n]||{};
- Object.entries(vals).forEach(([k,v])=>{v=String(v==null?'':v).trim();if(!v)return;
+ Object.entries(vals).sort((a,b)=>(a[0]=='_yr'?-1:b[0]=='_yr'?1:0)).forEach(([k,v])=>{v=String(v==null?'':v).trim();if(!v)return;
   if(k=='_yr'){c._impYr=+v;return}
-  if(k=='lv'){const raw=v.toUpperCase().replace(/\s/g,''),yr=c._impYr||(/2025/.test(raw)?2025:/2026|26$/.test(raw)?2026:0),lv=raw.replace(/2025|2026/g,'');if(/^S[23]$/.test(lv)&&yr!==2026)ctvSetLv(c,lv,2025);else if(/^[SABC]$/.test(lv)&&yr!==2025)ctvSetLv(c,lv+'26',2026);else if(/^[SABC]26$/.test(lv))ctvSetLv(c,lv,2026);return}
+  if(k=='lv'){const raw=v.toUpperCase().replace(/\s/g,''),yr=c._impYr||(/2025/.test(raw)?2025:/2027|27$/.test(raw)?2027:/2026|26$/.test(raw)?2026:0),lv=raw.replace(/2025|2026|2027/g,'');if(yr===2027)ctvSetLv(c,'27',2027);else if(/^S[23]$/.test(lv)&&yr!==2026)ctvSetLv(c,lv,2025);else if(/^[SABC]$/.test(lv)&&yr!==2025)ctvSetLv(c,lv+'26',2026);else if(/^[SABC]26$/.test(lv))ctvSetLv(c,lv,2026);return}
   if(['sign','from','to','ngaydkkd','ngaycccd','ngaycccdchu'].includes(k)){const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
    if(m)v=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
   c[k]=v});
@@ -2388,7 +2388,7 @@ function ctvHkImp(file){if(!file)return;if(typeof XLSX=='undefined')return toast
    if(!v(1)&&!v(6))return;
    const ph=ctvMatch(v(1),'',v(6));
    if(!ph){bad.push('Dòng '+(i+6)+': '+(v(6)||v(1)));return}
-   ctvApply(ph,{stt:v(0),pid:v(1),lv:v(2),chu:v(4),addr:v(7),mst:v(8),ctv:v(9),vneid:v(10),phone:v(11),cccd:v(12),acct:v(13),bank:v(14)});ok++});
+   ctvApply(ph,{_yr:v(20),stt:v(0),pid:v(1),lv:v(2)||(v(20)=='2027'?'27':''),chu:v(4),addr:v(7),mst:v(8),ctv:v(9),vneid:v(10),phone:v(11),cccd:v(12),acct:v(13),bank:v(14),branch:v(15)});ok++});
   save();ctvImpMsg='Đã nạp Hakuhodo '+ok+' nhà'+(bad.length?'\nKhông khớp '+bad.length+' dòng:\n'+bad.join('\n'):'');
   toast('Đã nạp '+ok+' nhà từ Hakuhodo'+(bad.length?' · '+bad.length+' dòng không khớp':''));vO();
  }catch(x){toast('Không đọc được file Hakuhodo')}};r.readAsArrayBuffer(file)}
@@ -2399,9 +2399,9 @@ async function ctvPdfFill(d,share,ret){
  const bold=await out.embedFont(await ctvGb('fonts/LiberationSerif-Bold.ttf.b64'));
  const tt=await PDFDocument.load(await ctvGb('ctv/tt-'+(d.lv||'S2').toLowerCase()+'.pdf.b64'));
  const bs=await PDFDocument.load(await ctvGb('ctv/bs.pdf.b64'));
- const is26=/26$/.test(d.lv||'');
+ const is26=/2[67]$/.test(d.lv||'');const ctvPdfYr=(d.lv==='27'?2027:2026);const ctvSign=(String(d.sign||'').startsWith(ctvPdfYr+'-')?d.sign:String(d.from||'').startsWith(ctvPdfYr+'-')?d.from:ctvPdfYr+'-01-02');
  const tl=is26?null:await PDFDocument.load(await ctvGb('ctv/tl.pdf.b64'));
- const pl26=is26?await PDFDocument.load(await ctvGb('ctv/pl26.pdf.b64')):null;
+ const pl26=is26?await PDFDocument.load(await ctvGb(d.lv==='27'?'ctv/pl27.pdf.b64':'ctv/pl26.pdf.b64')):null;
  const same=!!d.chu&&ctvNorm(d.chu)===ctvNorm(d.ctv);
  const ttp=is26?[0,1,2,3]:[0,1,2];
  const secs=[[tt,ttp],[tt,ttp],[bs,[0]]];
@@ -2449,7 +2449,7 @@ async function ctvPdfFill(d,share,ret){
  [starts[0],starts[1]].forEach(b=>{
   const p=pages[b];
   if(is26){
-   const signD=d.sign||d.from||'2026-01-02';
+   const signD=ctvSign;
    p.drawRectangle({x:60,y:H-71.6-16,width:110,height:17,color:rgb(1,1,1)});F(p,95,71.6,75,'ID '+(d.pid||''),{norect:true});F(p,466,71.6,62,ctvDmy(signD)); /* chừa trống sau Số:. để ghi số tay */
    F(p,214.3,188,345,d.ctv,{bold:true});
    F(p,214.3,207.2,345,dots(d.addr));
@@ -2459,7 +2459,7 @@ async function ctvPdfFill(d,share,ret){
    F(p,214.3,263.1,300,d.bank);
    F(p,214.3,276.9,300,d.branch);
    F(p,214.3,290.7,345,d.n);
-   [0,1,2].forEach(i=>{const hp=pages[b+i];hp.drawRectangle({x:448,y:H-40,width:130,height:27,color:rgb(1,1,1)});F(hp,455,19.4,111,'Mẫu 2026 – '+String(d.lv).charAt(0)+' - CTV',{size:11,center:true,norect:true});hp.drawRectangle({x:452,y:H-36,width:115,height:20,borderColor:rgb(0,0,0),borderWidth:.7})});
+   [0,1,2].forEach(i=>{const hp=pages[b+i];hp.drawRectangle({x:448,y:H-40,width:130,height:27,color:rgb(1,1,1)});F(hp,455,19.4,111,(d.lv==='27'?'Mẫu 2027 – …… - CTV':'Mẫu 2026 – '+String(d.lv).charAt(0)+' - CTV'),{size:11,center:true,norect:true});hp.drawRectangle({x:452,y:H-36,width:115,height:20,borderColor:rgb(0,0,0),borderWidth:.7})});
    F(pages[b+2],335,377.6,160,d.ctv,{bold:true,center:true});
    return;
   }
@@ -2480,7 +2480,7 @@ async function ctvPdfFill(d,share,ret){
  /* giấy xác nhận tài khoản */
  const xn=pages[starts[2]];
  xn.drawRectangle({x:175.5,y:H-82.8-16,width:110,height:17,color:rgb(1,1,1)});F(xn,214.7,82.8,70,'. ID: '+(d.pid||''),{norect:true}); /* chừa trống sau Số : để ghi số tay, . ID về vị trí form gốc */
- xn.drawRectangle({x:138,y:H-226,width:424,height:14,color:rgb(1,1,1)});F(xn,140.4,227,90,ctvDmy(is26?(d.sign||d.from||'2026-01-02'):d.sign));
+ xn.drawRectangle({x:138,y:H-226,width:424,height:14,color:rgb(1,1,1)});F(xn,140.4,227,90,ctvDmy(is26?ctvSign:d.sign));
  xn.drawRectangle({x:138,y:H-262-16,width:424,height:17,color:rgb(1,1,1)});xn.drawRectangle({x:138,y:H-301,width:424,height:26,color:rgb(1,1,1)});F(xn,140.4,266,420,d.n);xn.drawRectangle({x:138,y:H-306.1-16,width:424,height:17,color:rgb(1,1,1)});F(xn,140.4,306.1,420,d.addr);
  [418,457,496,535,574].forEach(yy=>xn.drawRectangle({x:138,y:H-yy-16,width:424,height:17,color:rgb(1,1,1)}));F(xn,140.4,422,420,d.ctv);F(xn,140.4,461,420,d.acct);
  F(xn,140.4,500,420,d.bank);F(xn,140.4,539,420,d.branch);
@@ -2499,7 +2499,7 @@ async function ctvPdfFill(d,share,ret){
   F(uq,152,428.8,320,d.ctv);
   F(uq,150.8,468.4,400,d.chu);F(uq,150.8,482.2,200,'DƯỢC SĨ');F(uq,150.8,496,300,d.cccdchu);
   F(uq,150.8,509.8,120,ctvDmy(d.ngaycccdchu));F(uq,150.8,523.6,400,d.noicccdchu);
-  const sp=((is26?(d.sign||d.from||'2026-01-02'):d.sign)||'').split('-');
+  const sp=((is26?ctvSign:d.sign)||'').split('-');
   F(uq,28.4,559.2,540,sp.length==3?`Giấy ủy quyền này có giá trị từ ngày ${+sp[2]} tháng ${+sp[1]} năm ${sp[0]} cho đến khi có văn bản sửa đổi.`:'Giấy ủy quyền này có giá trị từ ngày ........................ cho đến khi có văn bản sửa đổi.');
   F(uq,343.1,690.3,120,d.chu,{bold:true,center:true});
  }
@@ -2594,14 +2594,14 @@ async function ctvExcel(){
   let xml=new TextDecoder().decode(sh.data);
   const escX=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\uFFFE\uFFFF]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   recs.forEach((c,i)=>{
-   const r=6+i,vals=[c.stt||i+1,c.pid||'',ctvLvFor(c,ctvYr)?ctvLvName(ctvLvFor(c,ctvYr)):'','Cá nhân ',c.chu||'','HUỲNH NGUYỄN QUANG THÀNH',c.n,c.addr||'',c.mst||'',c.ctv||'',c.vneid||'',c.phone||'',c.cccd||'',c.acct||'',c.bank||''];
+   const r=6+i,_d=String(String(c.sign||'').startsWith(ctvYr+'-')?c.sign:String(c.from||'').startsWith(ctvYr+'-')?c.from:ctvYr+'-01-02').split('-'),vals=[i+1,c.pid||'',ctvLvName(ctvLvFor(c,ctvYr)),'Cá nhân ',c.chu||'','HUỲNH NGUYỄN QUANG THÀNH',c.n,c.addr||'',c.mst||'',c.ctv||'',c.vneid||c.addr||'',c.phone||'',c.cccd||'',c.acct||'',c.bank||'',c.branch||'HCM','Hồ Chí Minh','Hồ Chí Minh',+_d[2]||2,+_d[1]||1,+_d[0]||ctvYr,''];
    vals.forEach((v,ci)=>{
     const col=String.fromCharCode(65+ci),ref=col+r;
     const re=new RegExp('<c r="'+ref+'"([^>]*?)(/>|>.*?</c>)');
     const m=xml.match(re);if(!m)return;
     const st=(m[1].match(/ s="\d+"/)||[''])[0];
     const cell=v===''||v==null?`<c r="${ref}"${st}/>`
-      :ci==0&&!isNaN(+v)?`<c r="${ref}"${st}><v>${+v}</v></c>`
+      :(ci==0||ci>=18&&ci<=20)&&!isNaN(+v)?`<c r="${ref}"${st}><v>${+v}</v></c>`
       :`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${escX(v)}</t></is></c>`;
     xml=xml.replace(re,()=>cell);
    });
@@ -2618,7 +2618,7 @@ async function ctvExcel(){
      xfs.push(xf);return xfs.length-1};
     const wmap={};
     recs.forEach((c,i)=>{const r=6+i;let lines=1;
-     [['G',c.n,28],['H',c.addr,34],['J',c.ctv,24],['K',c.vneid,34]].forEach(([col,tx,cpl])=>{
+     [['G',c.n,38],['H',c.addr,20],['J',c.ctv,19],['K',c.vneid||c.addr,17]].forEach(([col,tx,cpl])=>{
       lines=Math.max(lines,noteWrapLines(tx||'',cpl));
       const re=new RegExp('<c r="'+col+r+'"([^>]*?)(/>|>)'),m=xml.match(re);if(!m)return;
       const base=+((m[1].match(/ s="(\d+)"/)||[0,0])[1]);
@@ -2633,7 +2633,13 @@ async function ctvExcel(){
    cells.forEach(c=>{seen[c.match(/r="([A-Z]+\d+)"/)[1]]=c});
    const sorted=Object.entries(seen).sort((a,b)=>col(a[0].match(/[A-Z]+/)[0])-col(b[0].match(/[A-Z]+/)[0])).map(e=>e[1]).join('');
    return `<row r="${r}"${at}>${sorted}</row>`});
+  const _last=5+recs.length;
+  xml=xml.replace(/<row r="(\d+)"[^>]*>[\s\S]*?<\/row>/g,(m,r)=>+r>_last?'':m);
+  xml=xml.replace(/<dimension ref="[^"]*"\/>/,'<dimension ref="A1:AE'+_last+'"/>');
+  xml=xml.replace(/((?:C|D|O|Q|R|M)6:(?:[A-Z]+))2031/g,'$1'+_last).replace(/Q6:R2031/g,'Q6:R'+_last);
   sh.data=new TextEncoder().encode(xml);
+  const _tb=files.find(f=>f.name=='xl/tables/table1.xml');
+  if(_tb)_tb.data=new TextEncoder().encode(new TextDecoder().decode(_tb.data).replace(/A4:V2031/g,'A4:V'+_last));
   const ssF=files.find(f=>f.name=='xl/sharedStrings.xml');
   if(ssF){let cnt=0;files.forEach(f=>{if(/^xl\/worksheets\/sheet\d+\.xml$/.test(f.name))cnt+=(new TextDecoder().decode(f.data).match(/ t="s"/g)||[]).length});
    let ssx=new TextDecoder().decode(ssF.data);const uniq=(ssx.match(/<si>/g)||[]).length;
@@ -4470,7 +4476,7 @@ document.addEventListener('click',e=>{if(e.target.id==='mpk'||e.target.closest('
  if(d.delivuse){const rem=nm&&S.deliv?delivClean(S.deliv[nm]):null;if(rem){delivDraft={...rem,picked:1};delivOpen=1;delivOwner=nm;delivDirty=0;delivNoRemember=0;paintDeliv(1)}return}
  if(d.delivforget){const rem=nm&&S.deliv?delivClean(S.deliv[nm]):null;if(nm&&S.deliv){delete S.deliv[nm];save();toast('Đã xóa địa chỉ giao đã nhớ')}if(rem&&delivDraft&&JSON.stringify(delivClean(delivDraft))===JSON.stringify(rem)){delivDraft=null;delivOpen=0}delivNoRemember=1;paintDeliv(1);return}
  if(d.delivs!=null){const x=delivSgl[+d.delivs];if(x){delivDraft={...(delivDraft||{}),mode:'pharm',n:x.n,a:x.a||'',hc:x.hc||'',pm:x.pm||'',id:x.id||'',picked:1};delivOwner=nm;delivDirty=1;delivSgl=[];paintDeliv(1)}return}
- if(d.t)go(d.t);else if(d.g){goH(d.g)}else if(d.thm){applyTheme(d.thm,true);updateThUI()}else if(d.th){applyTheme(isDarkNow()?'light':'dark',true);updateThUI()}else if(d.osb){osub=d.osb;delId=null;vO();syncSub()}else if(d.lfc){lf=d.lfc;doS()}else if(d.sb){rsub=d.sb;vB();syncSub()}else if(d.hckt){hCkQ=d.hckt;vH();syncWidgets()}else if(d.hckopen){ckY=hCkY;ckQ=ckNormQ(hCkY,hCkQ);rsub='k';go('r')}else if(d.hckord!=null){const n=hCkArr[+d.hckord];if(n)newOrderFor(n.n,hCkQ,hCkY,n.key)}else if(d.rw){hcmAuto()}else if(d.ckt){ckQ=d.ckt;vCk()}else if(d.cky){ckY=+d.cky;vCk()}else if(d.pa!=null){const n=plSgl[+d.pa];if(n){plAddN(n,plD);vPlan()}}else if(d.px!=null){const it=plList(plD)[+d.px];if(it){S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.n==it.n));S.planTrim=S.planTrim||{};S.planTrim[plD]=plList(plD).length;save();vPlan()}}else if(d.pday){plD=d.pday;vPlan()}else if(d.pwd!=null){const c=plCfg(),k=+d.pwd;if(c.days.includes(k)){if(c.days.length>1){c.days=c.days.filter(x=>x!=k);S.plan=(S.plan||[]).filter(x=>!(x.auto&&x.d>=td()&&plDow(x.d)==k));toast('Đã tắt '+['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][k])}else toast('Giữ ít nhất 1 ngày làm')}else{c.days.push(k);c.days.sort((a,b)=>((a+6)%7)-((b+6)%7));toast('Đã bật '+['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][k])}save();plEnsureWeek();vPlan()}else if(d.phol){const c=plCfg();if(c.off[plD]){delete c.off[plD];save();plEnsureWeek();toast('Đã bỏ ngày nghỉ '+plFmt(plD))}else{c.off[plD]=1;S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.auto));save();toast('Đã đánh dấu nghỉ '+plFmt(plD)+', giữ nhà thêm tay')}vPlan()}else if(d.pholoff){const c=plCfg();delete c.off[d.pholoff];save();plEnsureWeek();toast('Đã bỏ ngày nghỉ '+plFmt(d.pholoff));vPlan()}else if(d.pr){if(d.pr=='del'){S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.auto));S.planOff=S.planOff||{};S.planOff[plD]=1;if(S.planTrim)delete S.planTrim[plD];save();toast('Đã xóa tuyến, giữ nhà thêm tay')}else if(d.pr=='re'){const excl=new Set(plList(plD).filter(x=>x.auto).map(x=>x.n));S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.auto));if(S.planOff)delete S.planOff[plD];if(S.planTrim)delete S.planTrim[plD];const n=plRoute(plD,excl);toast('Đã tạo lại tuyến '+plList(plD).length+' nhà')}else if(d.pr=='week'){let made=0;for(let i=0;i<7;i++){const x=plAdd(td(),i);if(!plWork(x))continue;if(S.planOff)delete S.planOff[x];if(S.planTrim)delete S.planTrim[x];made+=plRoute(x)}save();toast('Đã tạo tuyến cả tuần')}else{if(S.planOff)delete S.planOff[plD];if(S.planTrim)delete S.planTrim[plD];const n=plRoute(plD);toast(n?'Đã tự tạo tuyến '+plList(plD).length+' nhà':'Đủ '+plPer()+' nhà rồi')}vPlan()}else if(d.pg!=null){const p=plSil[+d.pg];if(p){plAddN(p.n,plD);vPlan()}}else if(d.pd){plD=plAdd(plD,+d.pd);vPlan()}else if(d.yq){ycQ=+d.yq;ycViewSave();vYc()}else if(d.yy){ycY+=+d.yy;ycViewSave();vYc()}else if(d.dsb){dsub=d.dsb;rst=0;vD();if(dsub==='app')apkAuto(0)}else if(d.clr==='nt'){$('#nt').value='';nmKey='';$('#sg').innerHTML='';calc();$('#nt').focus()}else if(d.clr==='pq'){pq='';$('#pq').value='';filterPl(true);if(pqOpen)renderPqPanel();$('#pq').focus()}else if(d.clr==='sq'){phQ='';const e=$('#sq');if(e)e.value='';doS();if(e)e.focus()}else if(d.clr==='ckn'){ckSel='';const e=$('#ckn');if(e)e.value='';const s=$('#cks');if(s)s.innerHTML='';ckFill();const c=$('[data-clr="ckn"]');if(c)c.classList.remove('on');if(e)e.focus()}else if(d.pf){pf=pf?0:1;filterPl(true);if(pqOpen)renderPqPanel()}else if(d.pls){const pl=$('#pl');if(pl)scrollPlTo(pl.scrollLeft+ +d.pls*Math.max(180,Math.round(pl.clientWidth*.82)),280)}else if(d.z){cart={};promoChoice='';;document.querySelectorAll('#pl input').forEach(i=>i.value=0);calc();if(pqOpen)renderPqPanel();toast('Đã đặt số lượng về 0')}else if(d.s!=null){const _p=S.pharm[sgl[+d.s]];if(_p){$('#nt').value=_p.n;nmKey=phKey(_p)}$('#sg').innerHTML='';document.body.classList.remove('order-pick');calc()}else if(d.cks!=null){ckSel=ckSgl[+d.cks];const e=$('#ckn');if(e)e.value=ckSel;const s=$('#cks');if(s)s.innerHTML='';ckFill();const c=$('[data-clr="ckn"]');if(c)c.classList.add('on')}else if(d.xseg){xseg=d.xseg;vO()}else if(d.ctvs!=null){ctvSel=ctvSgl[+d.ctvs];const e=$('#ctvn');if(e)e.value=ctvSel;const s=$('#ctvs');if(s)s.innerHTML='';ctvFill();const c=$('[data-clr="ctvn"]');if(c)c.classList.add('on')}else if(d.ctvyr){if(ctvSel)ctvSave();ctvYr=+d.ctvyr;ctvLv=ctvLvFor(ctvRec(),ctvYr);const sc=window.scrollY;vO();window.scrollTo(0,sc)}else if(d.ctvlv){ctvLv=d.ctvlv;document.querySelectorAll('[data-ctvlv]').forEach(b=>b.classList.toggle('on',b.dataset.ctvlv===ctvLv));ctvSave()}else if(d.clr==='ctvn'){ctvSel='';const e=$('#ctvn');if(e)e.value='';const s=$('#ctvs');if(s)s.innerHTML='';const c=$('[data-clr="ctvn"]');if(c)c.classList.remove('on');if(e)e.focus()}else if(d.cklv){ckLv=d.cklv;if(ckSel){S.cktm=S.cktm||{};(S.cktm[ckSel]=S.cktm[ckSel]||{}).lv=ckLv;save()}document.querySelectorAll('[data-cklv]').forEach(b=>b.classList.toggle('on',b.dataset.cklv===ckLv));const inf=$('#cklv_info');if(inf)inf.textContent=ckLvTxt(ckLv)}else if(d.d){if(b.closest('#pl')&&Date.now()<plDragBlockUntil)return;if(b.dataset.hold){delete b.dataset.hold;return}const i=b.parentNode.querySelector('input');i.value=Math.max(0,(+i.value||0)+ +d.d);calc()}
+ if(d.t)go(d.t);else if(d.g){goH(d.g)}else if(d.thm){applyTheme(d.thm,true);updateThUI()}else if(d.th){applyTheme(isDarkNow()?'light':'dark',true);updateThUI()}else if(d.osb){osub=d.osb;delId=null;vO();syncSub()}else if(d.lfc){lf=d.lfc;doS()}else if(d.sb){rsub=d.sb;vB();syncSub()}else if(d.hckt){hCkQ=d.hckt;vH();syncWidgets()}else if(d.hckopen){ckY=hCkY;ckQ=ckNormQ(hCkY,hCkQ);rsub='k';go('r')}else if(d.hckord!=null){const n=hCkArr[+d.hckord];if(n)newOrderFor(n.n,hCkQ,hCkY,n.key)}else if(d.rw){hcmAuto()}else if(d.ckt){ckQ=d.ckt;vCk()}else if(d.cky){ckY=+d.cky;vCk()}else if(d.pa!=null){const n=plSgl[+d.pa];if(n){plAddN(n,plD);vPlan()}}else if(d.px!=null){const it=plList(plD)[+d.px];if(it){S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.n==it.n));S.planTrim=S.planTrim||{};S.planTrim[plD]=plList(plD).length;save();vPlan()}}else if(d.pday){plD=d.pday;vPlan()}else if(d.pwd!=null){const c=plCfg(),k=+d.pwd;if(c.days.includes(k)){if(c.days.length>1){c.days=c.days.filter(x=>x!=k);S.plan=(S.plan||[]).filter(x=>!(x.auto&&x.d>=td()&&plDow(x.d)==k));toast('Đã tắt '+['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][k])}else toast('Giữ ít nhất 1 ngày làm')}else{c.days.push(k);c.days.sort((a,b)=>((a+6)%7)-((b+6)%7));toast('Đã bật '+['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'][k])}save();plEnsureWeek();vPlan()}else if(d.phol){const c=plCfg();if(c.off[plD]){delete c.off[plD];save();plEnsureWeek();toast('Đã bỏ ngày nghỉ '+plFmt(plD))}else{c.off[plD]=1;S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.auto));save();toast('Đã đánh dấu nghỉ '+plFmt(plD)+', giữ nhà thêm tay')}vPlan()}else if(d.pholoff){const c=plCfg();delete c.off[d.pholoff];save();plEnsureWeek();toast('Đã bỏ ngày nghỉ '+plFmt(d.pholoff));vPlan()}else if(d.pr){if(d.pr=='del'){S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.auto));S.planOff=S.planOff||{};S.planOff[plD]=1;if(S.planTrim)delete S.planTrim[plD];save();toast('Đã xóa tuyến, giữ nhà thêm tay')}else if(d.pr=='re'){const excl=new Set(plList(plD).filter(x=>x.auto).map(x=>x.n));S.plan=(S.plan||[]).filter(x=>!(x.d==plD&&x.auto));if(S.planOff)delete S.planOff[plD];if(S.planTrim)delete S.planTrim[plD];const n=plRoute(plD,excl);toast('Đã tạo lại tuyến '+plList(plD).length+' nhà')}else if(d.pr=='week'){let made=0;for(let i=0;i<7;i++){const x=plAdd(td(),i);if(!plWork(x))continue;if(S.planOff)delete S.planOff[x];if(S.planTrim)delete S.planTrim[x];made+=plRoute(x)}save();toast('Đã tạo tuyến cả tuần')}else{if(S.planOff)delete S.planOff[plD];if(S.planTrim)delete S.planTrim[plD];const n=plRoute(plD);toast(n?'Đã tự tạo tuyến '+plList(plD).length+' nhà':'Đủ '+plPer()+' nhà rồi')}vPlan()}else if(d.pg!=null){const p=plSil[+d.pg];if(p){plAddN(p.n,plD);vPlan()}}else if(d.pd){plD=plAdd(plD,+d.pd);vPlan()}else if(d.yq){ycQ=+d.yq;ycViewSave();vYc()}else if(d.yy){ycY+=+d.yy;ycViewSave();vYc()}else if(d.dsb){dsub=d.dsb;rst=0;vD();if(dsub==='app')apkAuto(0)}else if(d.clr==='nt'){$('#nt').value='';nmKey='';$('#sg').innerHTML='';calc();$('#nt').focus()}else if(d.clr==='pq'){pq='';$('#pq').value='';filterPl(true);if(pqOpen)renderPqPanel();$('#pq').focus()}else if(d.clr==='sq'){phQ='';const e=$('#sq');if(e)e.value='';doS();if(e)e.focus()}else if(d.clr==='ckn'){ckSel='';const e=$('#ckn');if(e)e.value='';const s=$('#cks');if(s)s.innerHTML='';ckFill();const c=$('[data-clr="ckn"]');if(c)c.classList.remove('on');if(e)e.focus()}else if(d.pf){pf=pf?0:1;filterPl(true);if(pqOpen)renderPqPanel()}else if(d.pls){const pl=$('#pl');if(pl)scrollPlTo(pl.scrollLeft+ +d.pls*Math.max(180,Math.round(pl.clientWidth*.82)),280)}else if(d.z){cart={};promoChoice='';;document.querySelectorAll('#pl input').forEach(i=>i.value=0);calc();if(pqOpen)renderPqPanel();toast('Đã đặt số lượng về 0')}else if(d.s!=null){const _p=S.pharm[sgl[+d.s]];if(_p){$('#nt').value=_p.n;nmKey=phKey(_p)}$('#sg').innerHTML='';document.body.classList.remove('order-pick');calc()}else if(d.cks!=null){ckSel=ckSgl[+d.cks];const e=$('#ckn');if(e)e.value=ckSel;const s=$('#cks');if(s)s.innerHTML='';ckFill();const c=$('[data-clr="ckn"]');if(c)c.classList.add('on')}else if(d.xseg){xseg=d.xseg;vO()}else if(d.ctvs!=null){ctvSel=ctvSgl[+d.ctvs];const e=$('#ctvn');if(e)e.value=ctvSel;const s=$('#ctvs');if(s)s.innerHTML='';ctvFill();const c=$('[data-clr="ctvn"]');if(c)c.classList.add('on')}else if(d.ctvyr){if(ctvSel)ctvSave();ctvYr=+d.ctvyr;ctvLv=ctvLvFor(ctvRec(),ctvYr);const sc=window.scrollY;vO();window.scrollTo(0,sc)}else if(d.ctvlv!=null){ctvLv=d.ctvlv;document.querySelectorAll('[data-ctvlv]').forEach(b=>b.classList.toggle('on',b.dataset.ctvlv===ctvLv));ctvSave()}else if(d.clr==='ctvn'){ctvSel='';const e=$('#ctvn');if(e)e.value='';const s=$('#ctvs');if(s)s.innerHTML='';const c=$('[data-clr="ctvn"]');if(c)c.classList.remove('on');if(e)e.focus()}else if(d.cklv){ckLv=d.cklv;if(ckSel){S.cktm=S.cktm||{};(S.cktm[ckSel]=S.cktm[ckSel]||{}).lv=ckLv;save()}document.querySelectorAll('[data-cklv]').forEach(b=>b.classList.toggle('on',b.dataset.cklv===ckLv));const inf=$('#cklv_info');if(inf)inf.textContent=ckLvTxt(ckLv)}else if(d.d){if(b.closest('#pl')&&Date.now()<plDragBlockUntil)return;if(b.dataset.hold){delete b.dataset.hold;return}const i=b.parentNode.querySelector('input');i.value=Math.max(0,(+i.value||0)+ +d.d);calc()}
  else if(d.ov){osub='v';ovd='';ovAll=0;go('o')}else if(d.ova){ovAll=ovAll?0:1;delId=null;vO()}else if(d.oec){editId=null;cart={};nm='';nmKey='';promoChoice='';ordNote='';delivReset();toast('Đã hủy sửa đơn');vO()}else if(d.oe!=null){const o=S.orders.find(x=>String(x.id)==d.oe);if(o){editId=o.id;sd=o.date;nm=o.name;nmKey=ordKey(o);cart={...o.q};ckq=ckKeysOf(o);promoChoice=o.promoChoice||'';ordNote=o.note||'';delivReset(o.giao);osub='n';delId=null;go('o')}}else if(d.od!=null){const id=+d.od;if(delId!==id){delId=id;vO();toast('Bấm lại lần nữa để xác nhận xóa đơn');return}const _od=S.orders.find(x=>String(x.id)===d.od);S.orders=S.orders.filter(x=>String(x.id)!==d.od);if(editId===id){editId=null;cart={};nm='';nmKey='';promoChoice='';ordNote='';delivReset()}delId=null;if(_od)logAdd('don','Xóa đơn '+_od.name+' · '+fd(_od.date)+' · doanh số chưa VAT '+f(tot(_od))+(delivNote(_od)?' · '+delivNote(_od):''));save();toast('Đã xóa đơn');vO()}else if(d.ovf!=null){ovf=d.ovf;vO()}else if(d.xft!=null){xft=d.xft;vO()}else if(d.ckqcopy!=null){ckCopy(+d.ckqcopy,ckqLabelTxt())}else if(d.ckq!=null){if(d.ckq&&!ckq.includes(d.ckq)&&ckLockSelBlocked([d.ckq],nmKey||nm)){toast(ckLockMsg);return}if(!d.ckq)ckq=[];else if(ckq.includes(d.ckq))ckq=ckq.filter(x=>x!==d.ckq);else{const ord=k=>{const[y,Q]=k.split('|');return (+y)*10+ckPeriods(+y).indexOf(Q)};ckq=[...ckq,d.ckq].sort((a,b)=>ord(a)-ord(b))}const cr=$('#ckqrow');if(cr){cr.innerHTML=ckqRowHtml(sd||td());cr.dataset.k=(sd||td()).slice(0,4)+'|'+ckq.join('+')+'|'+nm+'|'+nmKey+'|'+totVat({date:sd||td(),q:cart})+'|'+(editId==null?'':editId)}}else if(d.rs){const t=$('#rt')&&$('#rt').value;if(!t)return toast('Chưa có nội dung báo cáo');if(window.AndroidBridge&&typeof window.AndroidBridge.shareText==='function'){if(!window.AndroidBridge.shareText('Báo cáo ngày '+fd(rd||td()),t))toast('Không mở được Chia sẻ')}else if(navigator.share){navigator.share({title:'Báo cáo ngày',text:t}).catch(e=>{if(!e||e.name!=='AbortError')toast('Không mở được Chia sẻ')})}else cpt(t)}else if(d.pw){if(d.pw==='pc'&&window.AndroidBridge&&typeof window.AndroidBridge.pinPhotoCheckWidget==='function'){if(!window.AndroidBridge.pinPhotoCheckWidget())toast('Nhấn giữ màn hình chính để thêm widget Chưa chụp hình')}else if(d.pw==='dp'&&window.AndroidBridge&&typeof window.AndroidBridge.pinDiscountPhotoWidget==='function'){if(!window.AndroidBridge.pinDiscountPhotoWidget())toast('Nhấn giữ màn hình chính để thêm widget')}else if(d.pw==='daily'&&window.AndroidBridge&&typeof window.AndroidBridge.pinDailyReportWidget==='function'){if(!window.AndroidBridge.pinDailyReportWidget())toast('Nhấn giữ màn hình chính để thêm widget Báo cáo ngày')}else if(d.pw==='home'&&window.AndroidBridge&&typeof window.AndroidBridge.pinHomeWidget==='function'){if(!window.AndroidBridge.pinHomeWidget())toast('Nhấn giữ màn hình chính để thêm widget Tóm tắt')}}
  else if(d.k!=null)showN(+d.k);else if(d.b)doS(1);else if(d.sv)sv();
  else if(d.pricesched){const sch=priceSched();
