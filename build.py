@@ -8,7 +8,7 @@ s=re.sub(r"const CKQ3_2026=\[.*?\];","const CKQ3_2026=[];",s,flags=re.S)
 s=re.sub(r"const CK_LOCK_SEED=\[[^\]]*\];","const CK_LOCK_SEED=[];",s)
 s=re.sub(r"const raceSeed=\(\)=>\[.*?\];","const raceSeed=()=>[];",s,flags=re.S)
 s=s.replace('<meta name="mobile-web-app-capable" content="yes">',
- '<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">')
+ '<meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">')
 css=r'''
 <style id="laptop-css">
 /* Nen xam dam theo mau user chot 30/12: bg #2b2b2b, sidebar #232323, the #363636, chu sang */
@@ -47,7 +47,9 @@ shim=r'''
 /* SALES laptop PWA shim: web download/share, install, floating window, shortcuts */
 (function(){
  const dl=async(name,blob)=>{if(window.showSaveFilePicker){try{const ext=(name.split('.').pop()||'').toLowerCase(),types=ext?[{description:'File SALES',accept:{[blob.type||'application/octet-stream']:['.'+ext]}}]:undefined;const h=await showSaveFilePicker({id:'sales-luu-file',suggestedName:name,types});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e&&e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
+ window.__LAPTOP_VER='v3.76';
  if(!window.AndroidBridge)window.AndroidBridge={
+  getAppVersion:()=>'{"name":"1.276","code":277}',
   isSystemDark:()=>matchMedia('(prefers-color-scheme:dark)').matches,
   setTheme:()=>{},ensureNoMedia:()=>{},consumePhotoTicks:()=>'[]',
   openUrl:u=>window.open(u,'_blank'),
@@ -83,7 +85,9 @@ cleanupStats:()=>'{}',cleanupRun:()=>{},
   updateWidgetSummary:()=>{},updateDailyReportWidget:()=>{},updateDiscountPhotoWidget:()=>{},updatePhotoCheckWidget:()=>{}
  };
  try{const d=JSON.parse(localStorage.getItem('dh-dev')||'null');if(!d)localStorage.setItem('dh-dev',JSON.stringify({id:'laptop-'+Math.random().toString(36).slice(2,9),label:'Laptop'}))}catch(e){}
- if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});setInterval(()=>reg.update().catch(()=>{}),60000)}).catch(()=>{}));}
+ window.__lapReload=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}catch(e){}location.reload()};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-lapreload]'))window.__lapReload()});
  let deferred=null;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=document.getElementById('lapinstall');if(b)b.style.display=''});
  document.addEventListener('DOMContentLoaded',()=>{
