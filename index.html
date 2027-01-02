@@ -1217,7 +1217,9 @@ html,body{background:#2b2b2b;color:#f5f5f5}
 /* SALES laptop PWA shim: web download/share, install, floating window, shortcuts */
 (function(){
  const dl=async(name,blob)=>{if(window.showSaveFilePicker){try{const ext=(name.split('.').pop()||'').toLowerCase(),types=ext?[{description:'File SALES',accept:{[blob.type||'application/octet-stream']:['.'+ext]}}]:undefined;const h=await showSaveFilePicker({id:'sales-luu-file',suggestedName:name,types});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e&&e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)};
+ window.__LAPTOP_VER='v3.74';
  if(!window.AndroidBridge)window.AndroidBridge={
+  getAppVersion:()=>'{"name":"1.274","code":275}',
   isSystemDark:()=>matchMedia('(prefers-color-scheme:dark)').matches,
   setTheme:()=>{},ensureNoMedia:()=>{},consumePhotoTicks:()=>'[]',
   openUrl:u=>window.open(u,'_blank'),
@@ -1253,7 +1255,10 @@ cleanupStats:()=>'{}',cleanupRun:()=>{},
   updateWidgetSummary:()=>{},updateDailyReportWidget:()=>{},updateDiscountPhotoWidget:()=>{},updatePhotoCheckWidget:()=>{}
  };
  try{const d=JSON.parse(localStorage.getItem('dh-dev')||'null');if(!d)localStorage.setItem('dh-dev',JSON.stringify({id:'laptop-'+Math.random().toString(36).slice(2,9),label:'Laptop'}))}catch(e){}
- if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ if('serviceWorker' in navigator){let swReloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(swReloaded)return;swReloaded=true;location.reload()});
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});setInterval(()=>reg.update().catch(()=>{}),60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{}));}
+ window.__lapReload=async()=>{try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}try{const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}catch(e){}location.reload()};
+ document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-lapreload]'))window.__lapReload()});
  let deferred=null;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=document.getElementById('lapinstall');if(b)b.style.display=''});
  document.addEventListener('DOMContentLoaded',()=>{
@@ -4420,7 +4425,7 @@ function vD(){
   return;
  }
 
- vd.innerHTML=apkCard+`<div class="c"><div class="set-hd"><b>Giao diện</b><span id="th_chip" class="set-chip">${themeMode==='auto'?'Theo máy':themeMode==='dark'?'Tối':'Sáng'}</span></div><small>Chọn chế độ sáng, tối hoặc tự động theo hệ thống.</small><div class="th-seg">${[['auto','Theo máy'],['light','Sáng'],['dark','Tối']].map(([m,lb])=>`<button type="button" class="th-opt${themeMode===m?' on':''}" data-thm="${m}">${lb}</button>`).join('')}</div></div>`
+ vd.innerHTML=(window.__LAPTOP_VER?`<div class="c"><div class="set-hd"><b>SALES laptop</b><span class="set-chip ok">${esc(window.__LAPTOP_VER)}</span></div><small>Bản laptop tự cập nhật qua mạng, không cài APK.</small><small id="sbstatus" style="margin-top:4px">${esc(sbStatus||(sbAuth?(sbMeta.lastAt?'Đồng bộ lần cuối '+new Date(sbMeta.lastAt).toLocaleString('vi-VN'):'Đã đăng nhập, chưa đồng bộ'):'Chưa đăng nhập cloud'))}</small><div class="btn-row"><button type="button" class="pri" data-sbact="sync">Đồng bộ ngay</button><button type="button" data-lapreload="1">Tải lại bản mới nhất</button></div><small style="margin-top:6px">Chưa thấy dữ liệu mới: bấm Đồng bộ ngay. Vẫn cũ: bấm Tải lại bản mới nhất.</small></div>`:apkCard)+`<div class="c"><div class="set-hd"><b>Giao diện</b><span id="th_chip" class="set-chip">${themeMode==='auto'?'Theo máy':themeMode==='dark'?'Tối':'Sáng'}</span></div><small>Chọn chế độ sáng, tối hoặc tự động theo hệ thống.</small><div class="th-seg">${[['auto','Theo máy'],['light','Sáng'],['dark','Tối']].map(([m,lb])=>`<button type="button" class="th-opt${themeMode===m?' on':''}" data-thm="${m}">${lb}</button>`).join('')}</div></div>`
  
   +(hasPinHome||hasPinDaily||hasPinDP||hasPinPC?`<div class="c"><b>Widget màn hình chính</b><small>Widget doanh số, báo cáo ngày, chiết khấu + chụp hình, danh sách chưa chụp tích chọn.</small><div class="btn-row">${hasPinHome?'<button type="button" data-pw="home">Ghim Tóm tắt</button>':''}${hasPinDaily?'<button type="button" data-pw="daily">Ghim Báo cáo ngày</button>':''}${hasPinDP?'<button type="button" data-pw="dp">Ghim Chiết khấu + Chụp hình</button>':''}${hasPinPC?'<button type="button" data-pw="pc">Ghim Chưa chụp hình</button>':''}</div></div>`:'')
  ;
@@ -4556,6 +4561,7 @@ window.__onApkDownload=function(json){let d;try{d=JSON.parse(json)}catch(e){retu
 
 function apkEnsureBtn(){if(!srvChk||!srvChk.avail||document.getElementById('apkupbtn'))return;const bar=document.getElementById('apkbar');if(!bar)return;const b=document.createElement('button');b.type='button';b.id='apkupbtn';b.className='pri';b.dataset.apk='srvup';b.style.marginTop='8px';b.textContent='Cập nhật lên v'+verShort(srvChk.name);bar.after(b)}
 async function chkServer(manual,force){
+ if(window.__LAPTOP_VER){if(manual)toast('Bản laptop tự cập nhật, bấm Tải lại bản mới nhất');return}
  if(srvBusy)return;const av=apkVer();if(!av||!av.code){if(manual)toast('Không rõ phiên bản hiện tại');return}
  if(!force&&srvChk&&Date.now()-srvAt<60000){if(manual)toast(srvChk.txt);return}
  srvBusy=1;const prevAvail=!!(srvChk&&srvChk.avail);const chkBtn=document.getElementById('srvchkbtn');if(chkBtn){chkBtn.disabled=true;chkBtn.textContent='Đang kiểm tra…';const t=document.getElementById('srvtxt');if(t)t.textContent='Đang kiểm tra bản mới trên server…'}else if(tab==='d'&&dsub==='app')vD();
@@ -4761,7 +4767,7 @@ function sbTime(){return new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',m
 function sbSetStatus(t){sbStatus=t;try{localStorage.setItem(SB_SK,t)}catch(e){}const el=document.getElementById('sbstatus');if(el)el.textContent=t}
 async function sbFetch(path,opt){opt=opt||{};const h={'apikey':SB_KEY,'Content-Type':'application/json'};h['Authorization']='Bearer '+((!opt.noAuth&&sbAuth&&sbAuth.access_token)?sbAuth.access_token:SB_KEY);Object.assign(h,opt.headers||{});const r=await fetch(SB_URL+path,{method:opt.method||'GET',headers:h,body:opt.body!==undefined?JSON.stringify(opt.body):undefined});const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}if(!r.ok)throw new Error((j&&(j.msg||j.message||j.error_description||j.error))||('HTTP '+r.status));return j}
 function sbSetSession(r){sbAuth={access_token:r.access_token,refresh_token:r.refresh_token,expires_at:r.expires_at||Math.floor(Date.now()/1000)+(r.expires_in||3600),user:r.user?{id:r.user.id,email:r.user.email}:(sbAuth&&sbAuth.user)};sbSaveAuth()}
-async function sbEnsureToken(){if(!sbAuth)return false;if(sbAuth.expires_at&&sbAuth.expires_at*1000>Date.now()+60000)return true;try{const r=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',noAuth:1,body:{refresh_token:sbAuth.refresh_token}});sbSetSession(r);return true}catch(e){return false}}
+async function sbEnsureToken(){if(!sbAuth)return false;if(sbAuth.expires_at&&sbAuth.expires_at*1000>Date.now()+60000)return true;try{const r=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',noAuth:1,body:{refresh_token:sbAuth.refresh_token}});sbSetSession(r);return true}catch(e){if(/refresh token|invalid_grant/i.test(String(e&&e.message||''))){sbAuth=null;sbSaveAuth();sbSetStatus('Phiên đăng nhập hết hạn, đăng nhập lại để đồng bộ');toast('Phiên đăng nhập hết hạn, đăng nhập lại');sbRenderCard()}return false}}
 async function sbPush(expected){
  const _le=sbValidateState(S);if(_le.length)throw new Error('dữ liệu máy lỗi cấu trúc: '+_le[0]);
  sbGuardLocal();try{if(typeof bkLocal==='function')bkLocal(2)}catch(e){}
@@ -4790,7 +4796,7 @@ async function sbPush(expected){
 }
 function sbPull(row){const _ve=sbValidateState(row.data||{});if(_ve.length)throw new Error('cloud lỗi cấu trúc, giữ dữ liệu máy: '+_ve[0]);if(!sbHasData(row.data)||sbIsSample(row.data))throw new Error('cloud trống/mẫu, đã chặn kéo về');if(sbHasData(S)&&sbShrinkBlocked(row.data,S))throw new Error('cloud ít dữ liệu bất thường, đã chặn kéo về');sbMeta.pendingChoice=0;try{if(typeof bkLocal==='function')bkLocal(2)}catch(e){}sbApplying=1;try{for(const k of Object.keys(S))delete S[k];const _m=(row.data||{})._meta;Object.assign(S,defaultS(),row.data||{});delete S.apk;delete S._meta;delete S.src;delete S.srcWrite;delete S.srcBaseHash;delete S.srcDel;targetMigrate();save();sbMeta.lastDev=_m&&_m.label?_m.label:'';logAdd('dongbo','Nhận dữ liệu từ '+(_m&&_m.label?_m.label:'cloud'),1)}finally{sbApplying=0}sbMeta.cloudAt=Date.parse(row.updated_at)||Date.now();sbMeta.localAt=sbMeta.cloudAt;sbMeta.dirty=0;sbMeta.lastAt=Date.now();sbMeta.uid=sbAuth.user.id;sbSaveMeta();histDaily();try{if(!(tab==='r'&&rsub==='t'))({h:vH,o:vO,l:vL,r:vB,d:vD})[tab]()}catch(e){}}
 async function sbSync(manual,first,quiet){if(!sbHasData(S))first=1;try{if(localStorage.getItem('dh-lap-first-sync')==='1'){first=1;localStorage.removeItem('dh-lap-first-sync')}}catch(e){}
- if(!sbAuth||sbBusy)return;if(sbMeta.pendingChoice&&!manual){sbSetStatus('Chưa đồng bộ: chờ bạn chọn dữ liệu, bấm Đồng bộ ngay để chọn lại');return}if(sbMeta.pendingChoice&&manual)first=1;sbBusy=1;if(!quiet)sbSetStatus('Đang đồng bộ…');
+ if(!sbAuth||sbBusy)return;if(sbMeta.pendingChoice&&!manual){sbSetStatus('Chưa đồng bộ: chờ bạn chọn dữ liệu, bấm Đồng bộ ngay để chọn lại');if(!window.__sbPendTold){window.__sbPendTold=1;toast('Chưa đồng bộ: vào Cài đặt bấm Đồng bộ ngay để chọn dữ liệu')}return}if(sbMeta.pendingChoice&&manual)first=1;sbBusy=1;if(!quiet)sbSetStatus('Đang đồng bộ…');
  try{
   if(!await sbEnsureToken())throw new Error('phiên đăng nhập hết hạn, đăng nhập lại');
   const mrows=await sbFetch('/rest/v1/app_state?user_id=eq.'+encodeURIComponent(sbAuth.user.id)+'&select=updated_at');
@@ -4813,9 +4819,10 @@ async function sbSync(manual,first,quiet){if(!sbHasData(S))first=1;try{if(localS
    if(pushLocal){await sbPush(typeof row!=='undefined'&&row?row.updated_at:(typeof mrows!=='undefined'&&mrows&&mrows[0]?mrows[0].updated_at:null));sbSetStatus('Đã đẩy dữ liệu lên cloud lúc '+sbTime());toast('Đã đồng bộ lên cloud')}else{sbMeta.pendingChoice=1;sbSaveMeta();sbSetStatus('Chưa đồng bộ: chờ bạn chọn dữ liệu, bấm Đồng bộ ngay để chọn lại')}
    return;
   }
+  if(sbMeta.dirty&&sbMeta.localAt&&sbMeta.cloudAt&&sbMeta.localAt<=sbMeta.cloudAt){sbMeta.dirty=0;sbSaveMeta()}
   const cloudNewer=cloudAt>sbMeta.cloudAt||sbMeta.uid!==sbAuth.user.id;
   if(cloudNewer&&sbMeta.dirty&&sbMeta.uid===sbAuth.user.id){
-   if(!manual){sbSetStatus('Cloud có dữ liệu mới, máy cũng vừa sửa — bấm Đồng bộ ngay để chọn');return}
+   if(!manual){sbSetStatus('Cloud có dữ liệu mới, máy cũng vừa sửa — bấm Đồng bộ ngay để chọn');if(!window.__sbPendTold){window.__sbPendTold=1;toast('Cloud có dữ liệu mới, bấm Đồng bộ ngay để chọn')}return}
    const useCloud=await askBox('Dữ liệu hai nơi đều mới',sbCountsTx('Máy này',S)+'\n'+sbCountsTx('Cloud',row.data,new Date(cloudAt).toLocaleString('vi-VN'),row.data._meta&&row.data._meta.label)+'\n\nDùng dữ liệu cloud sẽ bỏ thay đổi trong máy.','Dùng dữ liệu cloud');
    if(useCloud){sbPull(row);toast('Đã kéo dữ liệu từ cloud')}else{const pushLocal=await askBox('Đẩy dữ liệu máy này lên?',sbCountsTx('Máy này',S)+'\n'+sbCountsTx('Cloud',row.data,new Date(cloudAt).toLocaleString('vi-VN'),row.data._meta&&row.data._meta.label)+'\n\nDữ liệu trong máy sẽ ghi đè dữ liệu trên cloud.','Đẩy lên cloud');if(pushLocal){await sbPush(typeof row!=='undefined'&&row?row.updated_at:(typeof mrows!=='undefined'&&mrows&&mrows[0]?mrows[0].updated_at:null));toast('Đã đẩy dữ liệu lên cloud')}else{sbMeta.pendingChoice=1;sbSaveMeta();sbSetStatus('Chưa đồng bộ: chờ bạn chọn dữ liệu, bấm Đồng bộ ngay để chọn lại');return}}
    sbSetStatus('Đã đồng bộ lúc '+sbTime());return;
@@ -4823,7 +4830,7 @@ async function sbSync(manual,first,quiet){if(!sbHasData(S))first=1;try{if(localS
   if(cloudNewer&&!sbMeta.dirty){const _lb=row.data&&row.data._meta&&row.data._meta.label;sbPull(row);const _msg='Đã cập nhật từ '+(_lb||'máy khác')+' lúc '+new Date(cloudAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});sbSetStatus(_msg);toast(_msg);return}
   if(sbMeta.dirty){await sbPush(typeof row!=='undefined'&&row?row.updated_at:(typeof mrows!=='undefined'&&mrows&&mrows[0]?mrows[0].updated_at:null));sbSetStatus('Đã đẩy dữ liệu lên cloud lúc '+sbTime());if(manual)toast('Đã đồng bộ lên cloud');return}
   sbMeta.cloudAt=cloudAt;sbMeta.uid=sbAuth.user.id;sbMeta.lastAt=Date.now();sbSaveMeta();sbSetStatus('Đã đồng bộ lúc '+sbTime());if(manual)toast('Dữ liệu đã mới nhất');
- }catch(e){sbSetStatus('Chưa đồng bộ được: '+((e&&e.message)||'mất mạng')+'. Dữ liệu trong máy vẫn nguyên.');if(manual)toast('Chưa đồng bộ được, kiểm tra mạng')}
+ }catch(e){sbSetStatus('Chưa đồng bộ được: '+((e&&e.message)||'mất mạng')+'. Dữ liệu trong máy vẫn nguyên.');if(manual)toast('Chưa đồng bộ được: '+String((e&&e.message)||'mất mạng').slice(0,60))}
  finally{sbBusy=0;sbRenderCard()}
 }
 async function sbLogin(signup){
