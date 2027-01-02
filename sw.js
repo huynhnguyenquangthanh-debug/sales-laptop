@@ -1,4 +1,4 @@
-const C='sales-laptop-v375-1';
+const C='sales-laptop-v376-1';
 const ASSETS=['.','index.html','manifest.webmanifest','icon-192.png','css/fonts.css','js/xlsx.full.min.js','ctv/hakuhodo.xlsx.b64','ctv/tt-27.pdf.b64','ctv/pl27.pdf.b64','ctv/bs.pdf.b64','js/pdf-lib.min.js','js/fontkit.min.js','fonts/LiberationSerif-Regular.ttf.b64','fonts/LiberationSerif-Bold.ttf.b64','ctv/hcm10.0.b64','ctv/hcm10.1.b64','ctv/hcm10.2.b64','ctv/hcm10.3.b64','ctv/hcm10.4.b64','ctv/hcm10.5.b64'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
